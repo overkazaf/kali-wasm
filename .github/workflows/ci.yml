@@ -2,7 +2,7 @@ name: CI & Wasm Build
 
 on:
   push:
-    branches: [main, master, "feat/**"]
+    branches: ["feat/**"]
   pull_request:
     branches: [main, master]
 

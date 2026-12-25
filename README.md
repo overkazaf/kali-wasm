@@ -1,5 +1,7 @@
 # KaliWasm OS (`kali-wasm`)
 
+> **Live Online OS (GitHub Pages): [https://overkazaf.github.io/kali-wasm/](https://overkazaf.github.io/kali-wasm/)**
+>
 > **Browser-Native Linux & Penetration Testing Operating System powered by Rust WebAssembly (`wasm32-unknown-unknown`) + WASI Preview 1 (`wasm32-wasip1`)**  
 > Built with a custom Rust Wasm POSIX microkernel, persistent Linux Virtual Filesystem (`IndexedDB`), WASI userland syscall bridge, authentic **Kali Linux Xfce 4 Dark** desktop UI, live virtual Cyber Range (`10.13.37.0/24`), and an integrated Reverse Engineering & Offensive Security GUI/CLI suite.
 
