@@ -1,0 +1,14 @@
+# Dependencies & Build Output
+node_modules/
+dist/
+*.local
+
+# Rust / Cargo Build Artifacts
+target/
+crates/*/target/
+
+# Note: Keep compiled public/wasm/*.wasm and public/samples/*.elf tracked or reproducible
+# Temporary & OS files
+.DS_Store
+*.log
+*.swp

@@ -1,0 +1,1605 @@
+/* ==========================================================================
+   KaliWasm OS — Kali Linux Xfce 4.18 Dark GTK Desktop & Window Manager CSS
+   Strictly zero purple/violet accents — Kali Blue, Cyan, Emerald, Amber, Crimson
+   ========================================================================== */
+
+.kali-desktop-shell {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--kali-bg-abyss);
+  color: var(--kali-text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   1. Boot Screen (GNU GRUB + Linux/Wasm dmesg sequence)
+   -------------------------------------------------------------------------- */
+#kali-boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px 36px;
+  background: radial-gradient(circle at 50% 20%, #0d1524 0%, #05080d 70%);
+  color: #d6e2f2;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  transition: opacity 220ms ease;
+}
+
+#kali-boot-screen.is-fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kali-grub-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border: 1px solid rgba(43, 125, 233, 0.42);
+  border-radius: var(--radius-sm);
+  background: rgba(12, 18, 30, 0.88);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+
+.kali-grub-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.kali-grub-brand svg {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.kali-grub-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+}
+
+.kali-grub-subtitle {
+  font-size: 11px;
+  color: var(--kali-cyan);
+  margin-top: 2px;
+}
+
+#kali-boot-skip {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(24, 196, 230, 0.5);
+  background: rgba(24, 196, 230, 0.12);
+  color: #7be8ff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, transform 100ms ease;
+}
+
+#kali-boot-skip:hover {
+  background: rgba(24, 196, 230, 0.24);
+  border-color: var(--kali-cyan);
+}
+
+#kali-boot-skip:active {
+  transform: translateY(1px);
+}
+
+.kali-boot-log {
+  flex: 1;
+  margin: 18px 0;
+  padding: 14px 16px;
+  overflow-y: auto;
+  border: 1px solid rgba(148, 173, 209, 0.12);
+  border-radius: var(--radius-sm);
+  background: rgba(6, 9, 14, 0.9);
+  line-height: 1.55;
+}
+
+.kali-boot-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.kali-boot-ok {
+  color: var(--kali-green);
+  font-weight: 700;
+}
+
+.kali-boot-wasm {
+  color: var(--kali-cyan);
+  font-weight: 700;
+}
+
+.kali-boot-ts {
+  color: #60738e;
+}
+
+.kali-boot-em {
+  color: #6babff;
+  font-weight: 600;
+}
+
+.kali-boot-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kali-boot-status-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--kali-text-secondary);
+}
+
+.kali-boot-progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(148, 173, 209, 0.14);
+  overflow: hidden;
+}
+
+.kali-boot-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--kali-blue) 0%, var(--kali-cyan) 100%);
+  transition: width 90ms linear;
+}
+
+/* --------------------------------------------------------------------------
+   2. Desktop Wallpaper & Surface Themes
+   -------------------------------------------------------------------------- */
+.kali-desktop-wallpaper {
+  position: absolute;
+  top: var(--panel-height);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  background-color: #090e17;
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transition: background 240ms ease;
+}
+
+.kali-desktop-wallpaper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 60% 45%, rgba(10, 16, 28, 0.1) 0%, rgba(5, 9, 16, 0.52) 100%);
+}
+
+.kali-desktop-wallpaper.wallpaper-obsidian-carbon {
+  background-image:
+    radial-gradient(circle at 72% 38%, rgba(43, 125, 233, 0.16) 0%, transparent 52%),
+    radial-gradient(circle at 22% 78%, rgba(24, 196, 230, 0.09) 0%, transparent 45%),
+    linear-gradient(rgba(148, 173, 209, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 173, 209, 0.04) 1px, transparent 1px),
+    linear-gradient(135deg, #070a10 0%, #0d131f 55%, #090e17 100%) !important;
+  background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px, 100% 100% !important;
+}
+
+.kali-desktop-wallpaper.wallpaper-deep-navy {
+  background-image:
+    radial-gradient(circle at 50% 48%, rgba(24, 196, 230, 0.14) 0%, rgba(43, 125, 233, 0.08) 32%, transparent 66%),
+    repeating-radial-gradient(circle at 50% 48%, rgba(43, 125, 233, 0.05) 0px, rgba(43, 125, 233, 0.05) 1px, transparent 1px, transparent 58px),
+    linear-gradient(160deg, #050a14 0%, #0a1628 50%, #07101d 100%) !important;
+  background-size: cover !important;
+}
+
+/* Subtle Desktop Watermark Badge */
+.kali-desktop-watermark {
+  position: absolute;
+  right: 20px;
+  bottom: 16px;
+  z-index: 2;
+  pointer-events: none;
+  text-align: right;
+  font-family: var(--font-mono);
+  opacity: 0.42;
+}
+
+.kali-desktop-watermark-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #b7cae4;
+}
+
+.kali-desktop-watermark-sub {
+  font-size: 10.5px;
+  color: #7e95b5;
+}
+
+/* --------------------------------------------------------------------------
+   3. Desktop Icons Grid
+   -------------------------------------------------------------------------- */
+#kali-desktop-icons {
+  position: absolute;
+  top: var(--panel-height);
+  left: 0;
+  bottom: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-rows: repeat(auto-fill, 88px);
+  grid-auto-flow: column;
+  grid-auto-columns: 88px;
+  gap: 6px 8px;
+  padding: 14px 12px;
+  align-content: start;
+  pointer-events: none;
+}
+
+.kali-desktop-icon {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  width: 86px;
+  height: 86px;
+  padding: 7px 4px 5px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: #eef4fc;
+  cursor: pointer;
+  outline: none;
+  transition: background 110ms ease, border-color 110ms ease;
+}
+
+.kali-desktop-icon:hover {
+  background: rgba(43, 125, 233, 0.14);
+  border-color: rgba(71, 148, 255, 0.25);
+}
+
+.kali-desktop-icon.is-selected,
+.kali-desktop-icon:focus-visible {
+  background: rgba(43, 125, 233, 0.28);
+  border-color: rgba(71, 148, 255, 0.65);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.32);
+}
+
+.kali-desktop-icon-glyph {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+}
+
+.kali-desktop-icon-glyph svg {
+  width: 36px;
+  height: 36px;
+}
+
+.kali-desktop-icon-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.22;
+  text-align: center;
+  max-width: 80px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 0 6px rgba(0, 0, 0, 0.78);
+}
+
+/* --------------------------------------------------------------------------
+   4. Xfce4 Top Panel (34px)
+   -------------------------------------------------------------------------- */
+#kali-top-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--panel-height);
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 6px;
+  background: var(--kali-bg-panel);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--kali-border-default);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.42);
+}
+
+.kali-panel-cluster {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+}
+
+#kali-panel-left {
+  flex-shrink: 0;
+}
+
+#kali-panel-taskbar {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  padding: 0 4px;
+}
+
+#kali-panel-taskbar::-webkit-scrollbar {
+  display: none;
+}
+
+#kali-panel-tray {
+  flex-shrink: 0;
+  gap: 5px;
+}
+
+.kali-panel-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--kali-border-default);
+  margin: 0 3px;
+  flex-shrink: 0;
+}
+
+/* Kali Applications Button */
+#kali-app-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 10px 0 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(43, 125, 233, 0.35);
+  background: linear-gradient(180deg, rgba(43, 125, 233, 0.22) 0%, rgba(43, 125, 233, 0.1) 100%);
+  color: var(--kali-text-primary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+#kali-app-menu-btn:hover,
+#kali-app-menu-btn.is-active {
+  background: linear-gradient(180deg, rgba(43, 125, 233, 0.38) 0%, rgba(43, 125, 233, 0.22) 100%);
+  border-color: var(--kali-blue-bright);
+  box-shadow: 0 0 10px rgba(43, 125, 233, 0.28);
+}
+
+#kali-app-menu-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+/* Quick Launch Icons */
+.kali-quick-launch-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.kali-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: var(--radius-xs);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--kali-text-secondary);
+  cursor: pointer;
+  transition: background 110ms ease, color 110ms ease, border-color 110ms ease;
+}
+
+.kali-quick-btn:hover {
+  background: var(--kali-bg-hover);
+  border-color: var(--kali-border-default);
+  color: var(--kali-text-primary);
+}
+
+.kali-quick-btn:active {
+  background: var(--kali-bg-active);
+}
+
+.kali-quick-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* 4 Virtual Workspaces Switcher */
+#kali-workspace-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-xs);
+  background: rgba(8, 11, 17, 0.65);
+  border: 1px solid var(--kali-border-subtle);
+}
+
+.kali-ws-btn {
+  position: relative;
+  width: 22px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--kali-text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 110ms ease, color 110ms ease;
+}
+
+.kali-ws-btn:hover {
+  background: var(--kali-bg-hover);
+  color: var(--kali-text-primary);
+}
+
+.kali-ws-btn.is-active {
+  background: var(--kali-blue);
+  color: #ffffff;
+}
+
+.kali-ws-btn.has-windows:not(.is-active)::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--kali-cyan);
+}
+
+/* Active Window Taskbar Tabs */
+.kali-taskbar-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  min-width: 105px;
+  max-width: 195px;
+  padding: 0 6px 0 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--kali-border-subtle);
+  background: rgba(23, 31, 46, 0.65);
+  color: var(--kali-text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
+}
+
+.kali-taskbar-tab:hover {
+  background: var(--kali-bg-hover);
+  color: var(--kali-text-primary);
+}
+
+.kali-taskbar-tab.is-focused {
+  background: rgba(43, 125, 233, 0.22);
+  border-color: rgba(71, 148, 255, 0.55);
+  border-bottom: 2px solid var(--kali-blue-bright);
+  color: var(--kali-text-primary);
+}
+
+.kali-taskbar-tab.is-minimized {
+  opacity: 0.68;
+  background: rgba(12, 16, 24, 0.55);
+  border-style: dashed;
+}
+
+.kali-taskbar-tab-icon {
+  width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kali-taskbar-tab-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.kali-taskbar-tab-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.kali-taskbar-tab-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  border: none;
+  background: transparent;
+  color: var(--kali-text-muted);
+  font-size: 13px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  opacity: 0.65;
+  transition: background 100ms ease, color 100ms ease, opacity 100ms ease;
+}
+
+.kali-taskbar-tab:hover .kali-taskbar-tab-close {
+  opacity: 1;
+}
+
+.kali-taskbar-tab-close:hover {
+  background: var(--kali-red);
+  color: #ffffff;
+}
+
+/* Right System Tray Controls */
+.kali-tray-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--kali-border-subtle);
+  background: rgba(16, 22, 34, 0.78);
+  color: var(--kali-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
+}
+
+.kali-tray-pill:hover,
+.kali-tray-pill.is-active {
+  background: var(--kali-bg-hover);
+  border-color: var(--kali-border-default);
+  color: var(--kali-text-primary);
+}
+
+#kali-tray-sparkline-btn {
+  padding: 0 6px;
+  gap: 5px;
+}
+
+#kali-tray-sparkline {
+  display: block;
+  width: 52px;
+  height: 18px;
+  border-radius: 2px;
+  background: rgba(6, 9, 15, 0.85);
+}
+
+.kali-net-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2ec27e;
+  box-shadow: 0 0 4px rgba(46, 194, 126, 0.6);
+  transition: background 80ms ease, box-shadow 80ms ease, transform 80ms ease;
+}
+
+#kali-tray-net.is-blinking {
+  border-color: rgba(24, 196, 230, 0.65);
+  color: #9bf0ff;
+}
+
+#kali-tray-net.is-blinking .kali-net-led {
+  background: var(--kali-cyan);
+  box-shadow: 0 0 9px var(--kali-cyan), 0 0 14px rgba(24, 196, 230, 0.85);
+  transform: scale(1.25);
+}
+
+#kali-tray-kernel {
+  color: var(--kali-cyan);
+  border-color: rgba(24, 196, 230, 0.28);
+  background: rgba(24, 196, 230, 0.08);
+  font-weight: 600;
+}
+
+#kali-tray-kernel:hover {
+  background: rgba(24, 196, 230, 0.16);
+  border-color: rgba(24, 196, 230, 0.5);
+}
+
+#kali-undercover-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--kali-border-subtle);
+  background: rgba(16, 22, 34, 0.78);
+  color: var(--kali-text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
+}
+
+#kali-undercover-btn:hover {
+  background: var(--kali-bg-hover);
+  color: var(--kali-text-primary);
+  border-color: var(--kali-border-default);
+}
+
+#kali-undercover-btn.is-active {
+  background: rgba(245, 166, 35, 0.2);
+  border-color: rgba(245, 166, 35, 0.6);
+  color: #8a5300;
+}
+
+#kali-undercover-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+#kali-tray-clock {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  color: var(--kali-text-primary);
+  padding: 0 9px;
+}
+
+/* --------------------------------------------------------------------------
+   5. Popovers (Whisker Menu, Kernel Info Popover, Session Popover)
+   -------------------------------------------------------------------------- */
+.kali-popover {
+  position: fixed;
+  top: calc(var(--panel-height) + 4px);
+  z-index: 5600;
+  background: var(--kali-bg-surface);
+  border: 1px solid var(--kali-border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+  color: var(--kali-text-primary);
+  animation: kaliPopoverIn 110ms ease-out;
+}
+
+.kali-popover[hidden] {
+  display: none !important;
+}
+
+@keyframes kaliPopoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Whisker Applications Menu */
+#kali-whisker-menu {
+  left: 6px;
+  width: 630px;
+  max-width: calc(100vw - 12px);
+  height: 480px;
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.kali-whisker-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--kali-bg-titlebar-active);
+  border-bottom: 1px solid var(--kali-border-subtle);
+}
+
+.kali-whisker-search-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.kali-whisker-search-wrap svg {
+  position: absolute;
+  left: 10px;
+  width: 14px;
+  height: 14px;
+  color: var(--kali-text-muted);
+  pointer-events: none;
+}
+
+#kali-whisker-search {
+  width: 100%;
+  height: 31px;
+  padding: 0 10px 0 32px;
+  font-size: 12.5px;
+  border-radius: var(--radius-sm);
+}
+
+.kali-whisker-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.kali-whisker-categories {
+  width: 228px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding: 6px;
+  background: var(--kali-bg-base);
+  border-right: 1px solid var(--kali-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kali-whisker-cat-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--kali-text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 100ms ease, color 100ms ease, border-color 100ms ease;
+}
+
+.kali-whisker-cat-btn:hover {
+  background: var(--kali-bg-hover);
+  color: var(--kali-text-primary);
+}
+
+.kali-whisker-cat-btn.is-active {
+  background: var(--kali-blue-dim);
+  border-color: rgba(43, 125, 233, 0.42);
+  color: #7ab3ff;
+  font-weight: 600;
+}
+
+.kali-whisker-cat-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(148, 173, 209, 0.1);
+  color: var(--kali-cyan);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.kali-whisker-items {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kali-whisker-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--kali-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background 100ms ease, border-color 100ms ease;
+}
+
+.kali-whisker-item:hover,
+.kali-whisker-item:focus-visible {
+  background: var(--kali-bg-hover);
+  border-color: var(--kali-border-default);
+  outline: none;
+}
+
+.kali-whisker-item-icon {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kali-whisker-item-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.kali-whisker-item-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.kali-whisker-item-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kali-whisker-item-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--kali-text-primary);
+}
+
+.kali-whisker-item-kind {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+  letter-spacing: 0.03em;
+}
+
+.kali-whisker-item-kind.is-gui {
+  background: var(--kali-blue-dim);
+  color: #6babff;
+  border: 1px solid rgba(43, 125, 233, 0.32);
+}
+
+.kali-whisker-item-kind.is-cli {
+  background: var(--kali-green-dim);
+  color: #4ce09b;
+  border: 1px solid rgba(46, 194, 126, 0.32);
+}
+
+.kali-whisker-item-desc {
+  font-size: 11px;
+  color: var(--kali-text-secondary);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kali-whisker-empty {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--kali-text-muted);
+  font-size: 12px;
+}
+
+.kali-whisker-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 12px;
+  background: var(--kali-bg-titlebar);
+  border-top: 1px solid var(--kali-border-subtle);
+}
+
+.kali-whisker-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--kali-text-secondary);
+}
+
+.kali-whisker-user-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--kali-green);
+}
+
+.kali-whisker-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Kernel Status Popover & Clock Session Popover */
+#kali-kernel-popover {
+  right: 110px;
+  width: 310px;
+  padding: 12px 14px;
+}
+
+#kali-session-popover {
+  right: 6px;
+  width: 260px;
+  padding: 10px;
+}
+
+.kali-popover-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--kali-text-primary);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kali-kv-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 12px;
+  font-size: 11.5px;
+}
+
+.kali-kv-key {
+  color: var(--kali-text-muted);
+}
+
+.kali-kv-val {
+  text-align: right;
+  font-family: var(--font-mono);
+  color: var(--kali-text-primary);
+}
+
+.kali-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.kali-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--radius-xs);
+  border: none;
+  background: transparent;
+  color: var(--kali-text-primary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 100ms ease, color 100ms ease;
+}
+
+.kali-menu-item:hover {
+  background: var(--kali-bg-hover);
+}
+
+.kali-menu-item.is-danger {
+  color: #ff7a88;
+}
+
+.kali-menu-item.is-danger:hover {
+  background: var(--kali-red-dim);
+}
+
+.kali-menu-item svg {
+  width: 15px;
+  height: 15px;
+  color: var(--kali-text-secondary);
+  flex-shrink: 0;
+}
+
+.kali-menu-sep {
+  height: 1px;
+  background: var(--kali-border-subtle);
+  margin: 4px 2px;
+}
+
+/* --------------------------------------------------------------------------
+   6. Window Manager & GTK Dark Window Chrome
+   -------------------------------------------------------------------------- */
+#kali-window-layer {
+  position: absolute;
+  top: var(--panel-height);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#kali-snap-preview {
+  position: absolute;
+  z-index: 4900;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--kali-cyan);
+  background: rgba(43, 125, 233, 0.22);
+  box-shadow: 0 0 24px rgba(24, 196, 230, 0.25);
+  pointer-events: none;
+  transition: all 80ms ease-out;
+}
+
+#kali-snap-preview[hidden] {
+  display: none !important;
+}
+
+.kali-window {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--kali-bg-window);
+  border: 1px solid var(--kali-border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-window);
+  overflow: hidden;
+  transition: box-shadow 120ms ease, border-color 120ms ease;
+}
+
+.kali-window.is-focused {
+  border-color: var(--kali-border-strong);
+  box-shadow: var(--shadow-window-focused);
+}
+
+.kali-window.is-maximized {
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+}
+
+.kali-window.is-minimized,
+.kali-window.is-hidden-workspace {
+  display: none !important;
+}
+
+.kali-win-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 33px;
+  padding: 0 6px 0 10px;
+  background: var(--kali-bg-titlebar);
+  border-bottom: 1px solid var(--kali-border-subtle);
+  cursor: grab;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.kali-win-titlebar:active {
+  cursor: grabbing;
+}
+
+.kali-window.is-focused .kali-win-titlebar {
+  background: var(--kali-bg-titlebar-active);
+}
+
+.kali-win-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.kali-win-icon {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kali-win-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.kali-win-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--kali-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kali-window.is-focused .kali-win-title {
+  color: var(--kali-text-primary);
+}
+
+.kali-win-controls {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.kali-win-ws-pill {
+  height: 20px;
+  padding: 0 6px;
+  margin-right: 4px;
+  border-radius: 3px;
+  border: 1px solid var(--kali-border-subtle);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--kali-text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  cursor: pointer;
+  transition: background 100ms ease, color 100ms ease;
+}
+
+.kali-win-ws-pill:hover {
+  background: var(--kali-bg-hover);
+  color: var(--kali-text-primary);
+}
+
+.kali-win-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--kali-text-secondary);
+  cursor: pointer;
+  transition: background 100ms ease, color 100ms ease;
+}
+
+.kali-win-btn:hover {
+  background: var(--kali-bg-hover);
+  color: var(--kali-text-primary);
+}
+
+.kali-win-btn.is-close:hover {
+  background: var(--kali-red);
+  color: #ffffff;
+}
+
+.kali-win-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.kali-win-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--kali-bg-window);
+}
+
+/* 8-Directional Resize Handles */
+.kali-resize-handle {
+  position: absolute;
+  z-index: 15;
+}
+
+.kali-window.is-maximized .kali-resize-handle {
+  display: none;
+}
+
+.kali-resize-n {
+  top: -2px;
+  left: 8px;
+  right: 8px;
+  height: 6px;
+  cursor: ns-resize;
+}
+.kali-resize-s {
+  bottom: -2px;
+  left: 8px;
+  right: 8px;
+  height: 6px;
+  cursor: ns-resize;
+}
+.kali-resize-e {
+  right: -2px;
+  top: 8px;
+  bottom: 8px;
+  width: 6px;
+  cursor: ew-resize;
+}
+.kali-resize-w {
+  left: -2px;
+  top: 8px;
+  bottom: 8px;
+  width: 6px;
+  cursor: ew-resize;
+}
+.kali-resize-nw {
+  top: -3px;
+  left: -3px;
+  width: 12px;
+  height: 12px;
+  cursor: nwse-resize;
+}
+.kali-resize-ne {
+  top: -3px;
+  right: -3px;
+  width: 12px;
+  height: 12px;
+  cursor: nesw-resize;
+}
+.kali-resize-sw {
+  bottom: -3px;
+  left: -3px;
+  width: 12px;
+  height: 12px;
+  cursor: nesw-resize;
+}
+.kali-resize-se {
+  bottom: -3px;
+  right: -3px;
+  width: 12px;
+  height: 12px;
+  cursor: nwse-resize;
+}
+
+/* --------------------------------------------------------------------------
+   7. Right-Click Context Menu, Host File Drop Overlay & Toast Notifications
+   -------------------------------------------------------------------------- */
+#kali-desktop-context-menu {
+  position: fixed;
+  z-index: 6500;
+  min-width: 236px;
+  padding: 6px;
+  background: var(--kali-bg-surface);
+  border: 1px solid var(--kali-border-default);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-popover);
+}
+
+#kali-desktop-context-menu[hidden] {
+  display: none !important;
+}
+
+#kali-drop-overlay {
+  position: fixed;
+  inset: var(--panel-height) 0 0 0;
+  z-index: 7000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 13, 22, 0.78);
+  backdrop-filter: blur(4px);
+  border: 2px dashed var(--kali-cyan);
+  pointer-events: none;
+}
+
+#kali-drop-overlay[hidden] {
+  display: none !important;
+}
+
+.kali-drop-card {
+  padding: 24px 34px;
+  border-radius: var(--radius-lg);
+  background: var(--kali-bg-surface);
+  border: 1px solid rgba(24, 196, 230, 0.5);
+  box-shadow: var(--shadow-popover);
+  text-align: center;
+}
+
+.kali-drop-card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--kali-cyan);
+  margin-bottom: 6px;
+}
+
+.kali-drop-card-sub {
+  font-size: 12px;
+  color: var(--kali-text-secondary);
+}
+
+/* Toast Notifications (Bottom-Right) */
+#kali-toast-container {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 8000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 330px;
+  max-width: calc(100vw - 28px);
+  pointer-events: none;
+}
+
+.kali-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(18, 24, 36, 0.96);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--kali-border-default);
+  border-left: 3px solid var(--kali-blue);
+  box-shadow: var(--shadow-popover);
+  animation: kaliToastSlideIn 160ms ease-out;
+}
+
+.kali-toast.level-success {
+  border-left-color: var(--kali-green);
+}
+.kali-toast.level-warn {
+  border-left-color: var(--kali-amber);
+}
+.kali-toast.level-error {
+  border-left-color: var(--kali-red);
+}
+
+@keyframes kaliToastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.kali-toast-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.kali-toast-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--kali-text-primary);
+}
+
+.kali-toast-msg {
+  font-size: 11.5px;
+  color: var(--kali-text-secondary);
+  margin-top: 2px;
+  word-break: break-word;
+}
+
+.kali-toast-close {
+  border: none;
+  background: transparent;
+  color: var(--kali-text-muted);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.kali-toast-close:hover {
+  color: var(--kali-text-primary);
+}
+
+/* Lock Screen Modal */
+#kali-lock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 35%, rgba(18, 29, 48, 0.94) 0%, rgba(6, 9, 15, 0.98) 100%);
+  backdrop-filter: blur(14px);
+}
+
+#kali-lock-screen[hidden] {
+  display: none !important;
+}
+
+.kali-lock-card {
+  width: 340px;
+  padding: 26px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--kali-bg-surface);
+  border: 1px solid var(--kali-border-default);
+  box-shadow: var(--shadow-popover);
+  text-align: center;
+}
+
+.kali-lock-avatar {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: var(--kali-blue-dim);
+  border: 1px solid rgba(43, 125, 233, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kali-lock-avatar svg {
+  width: 30px;
+  height: 30px;
+}
+
+/* Desktop Inline Modal Prompt (for Create Shell Script, etc.) */
+.kali-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 7500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 8, 13, 0.65);
+  backdrop-filter: blur(3px);
+}
+
+.kali-modal-backdrop[hidden] {
+  display: none !important;
+}
+
+.kali-modal-dialog {
+  width: 380px;
+  max-width: calc(100vw - 24px);
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: var(--kali-bg-surface);
+  border: 1px solid var(--kali-border-default);
+  box-shadow: var(--shadow-popover);
+}
+
+.kali-modal-title {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: var(--kali-text-primary);
+}
+
+.kali-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* --------------------------------------------------------------------------
+   8. Kali Undercover Mode (Innocuous Light Corporate Office Disguise)
+   -------------------------------------------------------------------------- */
+.kali-desktop-shell.is-undercover {
+  --kali-bg-abyss: #eef2f7;
+  --kali-bg-base: #f5f8fc;
+  --kali-bg-surface: #ffffff;
+  --kali-bg-elevated: #edf2f8;
+  --kali-bg-hover: #e1eaf4;
+  --kali-bg-active: #d2e0ef;
+  --kali-bg-panel: rgba(244, 247, 252, 0.96);
+  --kali-bg-window: #ffffff;
+  --kali-bg-titlebar: #e9eff7;
+  --kali-bg-titlebar-active: #dde7f4;
+  --kali-bg-terminal: #fbfcfe;
+
+  --kali-border-subtle: rgba(30, 55, 90, 0.11);
+  --kali-border-default: rgba(30, 55, 90, 0.2);
+  --kali-border-strong: rgba(15, 108, 189, 0.5);
+
+  --kali-blue: #0f6cbd;
+  --kali-blue-bright: #115ea3;
+  --kali-blue-dim: rgba(15, 108, 189, 0.12);
+  --kali-cyan: #038387;
+  --kali-cyan-dim: rgba(3, 131, 135, 0.12);
+
+  --kali-text-primary: #1b2533;
+  --kali-text-secondary: #485970;
+  --kali-text-muted: #70829a;
+  --kali-text-accent: #0f6cbd;
+
+  --shadow-window: 0 12px 32px rgba(18, 36, 62, 0.16), 0 2px 6px rgba(18, 36, 62, 0.08);
+  --shadow-window-focused: 0 16px 40px rgba(18, 36, 62, 0.22), 0 0 0 1px rgba(15, 108, 189, 0.35);
+  --shadow-popover: 0 12px 28px rgba(18, 36, 62, 0.18), 0 0 0 1px rgba(30, 55, 90, 0.14);
+}
+
+.kali-desktop-shell.is-undercover .kali-desktop-wallpaper {
+  background-image:
+    radial-gradient(circle at 80% 20%, rgba(15, 108, 189, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 18% 82%, rgba(3, 131, 135, 0.12) 0%, transparent 48%),
+    linear-gradient(135deg, #dbe8f6 0%, #eaf1f9 52%, #cfe0f2 100%) !important;
+}
+
+.kali-desktop-shell.is-undercover .kali-desktop-wallpaper::after {
+  background: none;
+}
+
+.kali-desktop-shell.is-undercover .kali-desktop-icon {
+  color: #1b2636;
+}
+
+.kali-desktop-shell.is-undercover .kali-desktop-icon-label {
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+  font-weight: 600;
+}
+
+.kali-desktop-shell.is-undercover .kali-desktop-watermark-title,
+.kali-desktop-shell.is-undercover .kali-desktop-watermark-sub {
+  color: #4f6785;
+}
+
+.kali-desktop-shell.is-undercover #kali-workspace-switcher,
+.kali-desktop-shell.is-undercover .kali-tray-pill,
+.kali-desktop-shell.is-undercover .kali-taskbar-tab {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.kali-desktop-shell.is-undercover #kali-tray-sparkline {
+  background: #e9eff7;
+}
+
+#kali-exit-undercover-badge {
+  position: fixed;
+  right: 16px;
+  bottom: 14px;
+  z-index: 6000;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 15px;
+  border: 1px solid rgba(15, 108, 189, 0.38);
+  background: rgba(255, 255, 255, 0.94);
+  color: #1b2533;
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(18, 36, 62, 0.16);
+  cursor: pointer;
+  transition: background 120ms ease, transform 100ms ease;
+}
+
+#kali-exit-undercover-badge:hover {
+  background: #e8f1fb;
+}
+
+#kali-exit-undercover-badge[hidden] {
+  display: none !important;
+}

@@ -1,0 +1,1363 @@
+/* ==========================================================================
+   KaliWasm OS — Security GUI Workbenches Stylesheet (Vanilla CSS)
+   Kali Blue (#2b7de9), Cyan (#18c4e6), Emerald (#2ec27e),
+   Amber (#f5a623), Crimson (#e04f5f), and Obsidian Navy-Slate Surfaces.
+   ========================================================================== */
+
+.sec-workbench {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--kali-bg-window);
+  color: var(--kali-text-primary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  overflow: hidden;
+}
+
+.sec-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 6px 10px;
+  background: linear-gradient(180deg, #141c2b 0%, var(--kali-bg-surface) 100%);
+  border-bottom: 1px solid var(--kali-border-default);
+  flex-shrink: 0;
+}
+
+.sec-subtoolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 10px;
+  background: var(--kali-bg-base);
+  border-bottom: 1px solid var(--kali-border-subtle);
+  flex-shrink: 0;
+}
+
+.sec-toolbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sec-toolbar-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--kali-border-default);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+.sec-spacer {
+  flex: 1 1 auto;
+}
+
+.sec-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--kali-text-secondary);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sec-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 10px;
+  background: var(--kali-bg-titlebar);
+  border-top: 1px solid var(--kali-border-subtle);
+  color: var(--kali-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.sec-statusbar-items {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Split Layouts */
+.sec-body-row {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.sec-body-col {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.sec-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Filter Chips & Quick Action Pills */
+.sec-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 3px;
+  border: 1px solid var(--kali-border-default);
+  background: var(--kali-bg-elevated);
+  color: var(--kali-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 110ms ease, color 110ms ease, border-color 110ms ease;
+  white-space: nowrap;
+}
+
+.sec-chip:hover {
+  background: var(--kali-bg-hover);
+  color: var(--kali-text-primary);
+  border-color: rgba(148, 173, 209, 0.32);
+}
+
+.sec-chip.is-active {
+  background: var(--kali-blue-dim);
+  color: #6babff;
+  border-color: rgba(43, 125, 233, 0.55);
+}
+
+.sec-chip-cyan.is-active,
+.sec-chip-cyan:hover {
+  background: var(--kali-cyan-dim);
+  color: var(--kali-cyan);
+  border-color: rgba(24, 196, 230, 0.45);
+}
+
+.sec-chip-amber:hover {
+  background: var(--kali-amber-dim);
+  color: #ffc057;
+  border-color: rgba(245, 166, 35, 0.45);
+}
+
+.sec-chip-red:hover {
+  background: var(--kali-red-dim);
+  color: #ff7a88;
+  border-color: rgba(224, 79, 95, 0.45);
+}
+
+.sec-chip-green {
+  background: var(--kali-green-dim);
+  color: #4ce09b;
+  border-color: rgba(46, 194, 126, 0.38);
+}
+
+.sec-chip-green:hover {
+  background: rgba(46, 194, 126, 0.24);
+  color: #6ef0b4;
+}
+
+.sec-btn-cyan {
+  background: rgba(24, 196, 230, 0.14);
+  border-color: rgba(24, 196, 230, 0.45);
+  color: var(--kali-cyan);
+}
+
+.sec-btn-cyan:hover:not(:disabled) {
+  background: rgba(24, 196, 230, 0.24);
+  border-color: var(--kali-cyan);
+  color: #6fe3fa;
+}
+
+.sec-btn-emerald {
+  background: rgba(46, 194, 126, 0.16);
+  border-color: rgba(46, 194, 126, 0.48);
+  color: #4ce09b;
+}
+
+.sec-btn-emerald:hover:not(:disabled) {
+  background: rgba(46, 194, 126, 0.27);
+  border-color: #4ce09b;
+  color: #7bf2ba;
+}
+
+.sec-btn-amber {
+  background: rgba(245, 166, 35, 0.15);
+  border-color: rgba(245, 166, 35, 0.45);
+  color: #ffc057;
+}
+
+.sec-btn-amber:hover:not(:disabled) {
+  background: rgba(245, 166, 35, 0.26);
+  border-color: #ffc057;
+}
+
+/* Status Pulsing Dots */
+.sec-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.sec-dot-live {
+  background: var(--kali-green);
+  box-shadow: 0 0 0 0 rgba(46, 194, 126, 0.7);
+  animation: secPulseGreen 1.8s infinite;
+}
+
+.sec-dot-paused {
+  background: var(--kali-amber);
+}
+
+.sec-dot-danger {
+  background: var(--kali-red);
+}
+
+@keyframes secPulseGreen {
+  0% {
+    box-shadow: 0 0 0 0 rgba(46, 194, 126, 0.65);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(46, 194, 126, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(46, 194, 126, 0);
+  }
+}
+
+@keyframes secFlashRow {
+  0% {
+    background-color: rgba(24, 196, 230, 0.35);
+  }
+  100% {
+    background-color: rgba(43, 125, 233, 0.16);
+  }
+}
+
+/* Cards & Section Headers */
+.sec-card {
+  background: var(--kali-bg-surface);
+  border: 1px solid var(--kali-border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+}
+
+.sec-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--kali-text-secondary);
+  margin-bottom: 7px;
+}
+
+.sec-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px 18px;
+  color: var(--kali-text-muted);
+  text-align: center;
+  font-size: 12px;
+}
+
+/* ==========================================================================
+   1. KaliRE Binary Lab (Ghidra / Cutter Style)
+   ========================================================================== */
+
+.kalire-rail {
+  width: 250px;
+  min-width: 250px;
+  max-width: 250px;
+  display: flex;
+  flex-direction: column;
+  background: var(--kali-bg-base);
+  border-right: 1px solid var(--kali-border-default);
+  overflow: hidden;
+}
+
+.kalire-rail-block {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--kali-border-subtle);
+  flex-shrink: 0;
+}
+
+.kalire-kv-grid {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 4px 6px;
+  font-size: 11px;
+  align-items: center;
+}
+
+.kalire-kv-key {
+  color: var(--kali-text-muted);
+  font-weight: 500;
+}
+
+.kalire-kv-val {
+  color: var(--kali-text-primary);
+  font-family: var(--font-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kalire-digest-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  padding: 3px 6px;
+  background: var(--kali-bg-abyss);
+  border: 1px solid var(--kali-border-subtle);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.kalire-digest-tag {
+  color: var(--kali-cyan);
+  font-weight: 600;
+  flex-shrink: 0;
+  width: 44px;
+}
+
+.kalire-digest-val {
+  color: var(--kali-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+}
+
+.kalire-copy-mini {
+  background: transparent;
+  border: none;
+  color: var(--kali-text-muted);
+  cursor: pointer;
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-family: var(--font-sans);
+  font-size: 10px;
+}
+
+.kalire-copy-mini:hover {
+  color: var(--kali-text-primary);
+  background: var(--kali-bg-hover);
+}
+
+.kalire-checksec-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.kalire-checksec-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px;
+  border-radius: 3px;
+  background: var(--kali-bg-surface);
+  border: 1px solid var(--kali-border-subtle);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.kalire-checksec-item.span-2 {
+  grid-column: span 2;
+}
+
+.kalire-checksec-name {
+  color: var(--kali-text-secondary);
+  font-weight: 600;
+}
+
+.kalire-checksec-state.is-good {
+  color: #4ce09b;
+}
+
+.kalire-checksec-state.is-warn {
+  color: #ffc057;
+}
+
+.kalire-checksec-state.is-bad {
+  color: #ff7a88;
+}
+
+.kalire-checksec-state.is-info {
+  color: var(--kali-cyan);
+}
+
+.kalire-symbols-wrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 8px 10px 0 10px;
+}
+
+.kalire-symbols-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 6px -10px 0 -10px;
+  border-top: 1px solid var(--kali-border-subtle);
+}
+
+.kalire-sym-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 10px;
+  border-bottom: 1px solid rgba(148, 173, 209, 0.06);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 90ms ease;
+}
+
+.kalire-sym-row:hover {
+  background: var(--kali-bg-hover);
+}
+
+.kalire-sym-row.is-selected {
+  background: var(--kali-blue-dim);
+  border-left: 2px solid var(--kali-blue);
+  padding-left: 8px;
+}
+
+.kalire-sym-name {
+  color: var(--kali-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+}
+
+.kalire-sym-name.is-func {
+  color: #6babff;
+}
+
+.kalire-sym-addr {
+  color: var(--kali-text-muted);
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+/* Disassembly Table & Syntax Highlighting */
+.kalire-disasm-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  background: var(--kali-bg-abyss);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.kalire-fn-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  margin-top: 4px;
+  background: linear-gradient(90deg, rgba(43, 125, 233, 0.16) 0%, rgba(18, 24, 36, 0.4) 85%);
+  border-top: 1px solid rgba(43, 125, 233, 0.3);
+  border-bottom: 1px solid rgba(43, 125, 233, 0.2);
+  color: var(--kali-cyan);
+  font-weight: 600;
+}
+
+.kalire-fn-banner-addr {
+  color: #6babff;
+  font-weight: 500;
+}
+
+.kalire-inst-row {
+  display: grid;
+  grid-template-columns: 92px 146px 76px minmax(160px, 240px) 1fr;
+  gap: 8px;
+  align-items: baseline;
+  padding: 2.5px 12px;
+  border-bottom: 1px solid rgba(148, 173, 209, 0.04);
+  cursor: pointer;
+}
+
+.kalire-inst-row:hover {
+  background: rgba(30, 40, 59, 0.65);
+}
+
+.kalire-inst-row.is-selected {
+  background: rgba(43, 125, 233, 0.2);
+  animation: secFlashRow 650ms ease-out;
+}
+
+.kalire-inst-addr {
+  color: #697a92;
+}
+
+.kalire-inst-bytes {
+  color: #54647a;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kalire-inst-mnem {
+  font-weight: 600;
+}
+
+.mnem-call {
+  color: var(--kali-cyan);
+}
+
+.mnem-jump {
+  color: var(--kali-amber);
+}
+
+.mnem-ret {
+  color: var(--kali-red);
+}
+
+.mnem-alu {
+  color: #58a6ff;
+}
+
+.mnem-data {
+  color: var(--kali-text-primary);
+}
+
+.mnem-other {
+  color: var(--kali-text-secondary);
+}
+
+.kalire-inst-ops {
+  color: #d3dfef;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.kalire-inst-comment {
+  color: #4ce09b;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Wasm Module Inspector */
+.kalire-wasm-pane {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+  flex: 1 1 auto;
+}
+
+.kalire-wasm-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.kalire-metric-box {
+  background: var(--kali-bg-surface);
+  border: 1px solid var(--kali-border-subtle);
+  border-radius: var(--radius-xs);
+  padding: 8px 10px;
+}
+
+.kalire-metric-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--kali-text-muted);
+}
+
+.kalire-metric-val {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--kali-cyan);
+  margin-top: 2px;
+}
+
+.kalire-wasm-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  min-height: 180px;
+}
+
+.kalire-wasm-list {
+  max-height: 230px;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.kalire-wasm-item {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--kali-border-subtle);
+  color: var(--kali-text-primary);
+}
+
+.kalire-wasi-console {
+  background: var(--kali-bg-abyss);
+  border: 1px solid var(--kali-border-default);
+  border-radius: var(--radius-xs);
+  padding: 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  white-space: pre-wrap;
+  color: #4ce09b;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+/* Entropy Bar */
+.kalire-entropy-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 170px;
+}
+
+.kalire-entropy-track {
+  flex: 1 1 auto;
+  height: 7px;
+  background: var(--kali-bg-abyss);
+  border: 1px solid var(--kali-border-subtle);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.kalire-entropy-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 180ms ease;
+}
+
+.kalire-entropy-fill.is-low {
+  background: linear-gradient(90deg, #219e66, var(--kali-green));
+}
+
+.kalire-entropy-fill.is-med {
+  background: linear-gradient(90deg, #d48914, var(--kali-amber));
+}
+
+.kalire-entropy-fill.is-high {
+  background: linear-gradient(90deg, #c23847, var(--kali-red));
+}
+
+/* Hex + ASCII Dump Grid (Shared by KaliRE & KaliShark) */
+.sec-hex-dump {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  padding: 8px 12px;
+  background: var(--kali-bg-abyss);
+  overflow: auto;
+  flex: 1 1 auto;
+  user-select: text;
+}
+
+.sec-hex-row {
+  display: grid;
+  grid-template-columns: 78px 1fr 156px;
+  gap: 12px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  white-space: pre;
+}
+
+.sec-hex-row:hover {
+  background: rgba(30, 40, 59, 0.55);
+}
+
+.sec-hex-row.is-highlighted {
+  background: rgba(24, 196, 230, 0.18);
+  outline: 1px solid rgba(24, 196, 230, 0.45);
+}
+
+.sec-hex-off {
+  color: #58a6ff;
+}
+
+.sec-hex-bytes {
+  color: var(--kali-text-primary);
+}
+
+.sec-hex-zero {
+  color: #465468;
+}
+
+.sec-hex-match {
+  background: rgba(245, 166, 35, 0.34);
+  color: #ffe0a3;
+  border-radius: 2px;
+}
+
+.sec-hex-ascii {
+  color: var(--kali-cyan);
+  border-left: 1px solid var(--kali-border-subtle);
+  padding-left: 10px;
+}
+
+/* ==========================================================================
+   2. KaliShark Sniffer (Wireshark 3-Pane Layout)
+   ========================================================================== */
+
+.shark-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: var(--kali-bg-base);
+  border-bottom: 1px solid var(--kali-border-default);
+  flex-shrink: 0;
+}
+
+.shark-filter-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 260px;
+}
+
+.shark-filter-input {
+  width: 100%;
+  padding-right: 26px;
+}
+
+.shark-filter-input.has-filter {
+  border-color: rgba(46, 194, 126, 0.6);
+  background: rgba(46, 194, 126, 0.07);
+}
+
+.shark-filter-clear {
+  position: absolute;
+  right: 5px;
+  background: transparent;
+  border: none;
+  color: var(--kali-text-muted);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  padding: 2px 4px;
+}
+
+.shark-filter-clear:hover {
+  color: var(--kali-text-primary);
+}
+
+.shark-top-pane {
+  flex: 1 1 52%;
+  min-height: 150px;
+  overflow: auto;
+  background: var(--kali-bg-abyss);
+  border-bottom: 1px solid var(--kali-border-default);
+}
+
+.shark-bottom-split {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  flex: 1 1 48%;
+  min-height: 150px;
+  overflow: hidden;
+}
+
+.shark-tree-pane {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--kali-border-default);
+  background: var(--kali-bg-base);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.shark-hex-pane {
+  display: flex;
+  flex-direction: column;
+  background: var(--kali-bg-abyss);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.shark-pane-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px;
+  background: var(--kali-bg-elevated);
+  border-bottom: 1px solid var(--kali-border-subtle);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--kali-text-secondary);
+  flex-shrink: 0;
+}
+
+/* Wireshark Protocol-Tinted Rows */
+.shark-table td {
+  padding: 3.5px 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.shark-row {
+  cursor: pointer;
+}
+
+.shark-row.proto-tcp,
+.shark-row.proto-ssh,
+.shark-row.proto-smb,
+.shark-row.proto-redis {
+  background: rgba(43, 125, 233, 0.07);
+}
+
+.shark-row.proto-http {
+  background: rgba(46, 194, 126, 0.08);
+}
+
+.shark-row.proto-arp,
+.shark-row.proto-dns,
+.shark-row.proto-udp,
+.shark-row.proto-icmp {
+  background: rgba(24, 196, 230, 0.07);
+}
+
+.shark-row.proto-sqli {
+  background: rgba(224, 79, 95, 0.13);
+}
+
+.shark-row.proto-vault {
+  background: rgba(245, 166, 35, 0.13);
+}
+
+.kali-table tbody tr.shark-row.is-selected {
+  background: rgba(43, 125, 233, 0.3) !important;
+  box-shadow: inset 2px 0 0 var(--kali-cyan);
+}
+
+.shark-tree-scroll {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.shark-layer {
+  margin-bottom: 4px;
+  border: 1px solid var(--kali-border-subtle);
+  border-radius: 3px;
+  background: var(--kali-bg-surface);
+  overflow: hidden;
+}
+
+.shark-layer-hdr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  background: rgba(23, 31, 46, 0.7);
+  user-select: none;
+}
+
+.shark-layer-hdr:hover {
+  background: var(--kali-bg-hover);
+}
+
+.shark-layer-caret {
+  color: var(--kali-cyan);
+  width: 11px;
+  display: inline-block;
+  font-size: 10px;
+}
+
+.shark-layer-name {
+  color: #6babff;
+  font-weight: 600;
+}
+
+.shark-layer-sum {
+  color: var(--kali-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shark-layer-fields {
+  padding: 4px 10px 6px 24px;
+  background: var(--kali-bg-abyss);
+  border-top: 1px solid var(--kali-border-subtle);
+}
+
+.shark-field-row {
+  display: flex;
+  gap: 6px;
+  padding: 1.5px 0;
+  line-height: 1.45;
+}
+
+.shark-field-lbl {
+  color: var(--kali-text-muted);
+  flex-shrink: 0;
+}
+
+.shark-field-val {
+  color: var(--kali-text-primary);
+  word-break: break-all;
+  user-select: text;
+}
+
+/* ==========================================================================
+   3. Zenmap Topology (Network Mapper & Cyber Range SVG)
+   ========================================================================== */
+
+.zenmap-cmd-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  background: var(--kali-bg-abyss);
+  border-bottom: 1px solid var(--kali-border-subtle);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  flex-shrink: 0;
+}
+
+.zenmap-cmd-text {
+  color: #4ce09b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  user-select: text;
+}
+
+.zenmap-sidebar {
+  width: 225px;
+  min-width: 225px;
+  max-width: 225px;
+  display: flex;
+  flex-direction: column;
+  background: var(--kali-bg-base);
+  border-right: 1px solid var(--kali-border-default);
+  overflow: hidden;
+}
+
+.zenmap-host-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+
+.zenmap-host-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--kali-border-subtle);
+  cursor: pointer;
+  transition: background 110ms ease;
+}
+
+.zenmap-host-item:hover {
+  background: var(--kali-bg-hover);
+}
+
+.zenmap-host-item.is-selected {
+  background: var(--kali-blue-dim);
+  border-left: 3px solid var(--kali-blue);
+  padding-left: 7px;
+}
+
+.zenmap-host-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.zenmap-host-ip {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--kali-text-primary);
+}
+
+.zenmap-host-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--kali-text-secondary);
+}
+
+.zenmap-topo-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(24, 196, 230, 0.06) 0%, rgba(8, 11, 17, 0.96) 72%),
+    var(--kali-bg-abyss);
+  overflow: hidden;
+}
+
+.zenmap-svg {
+  width: 100%;
+  height: 100%;
+  flex: 1 1 auto;
+  display: block;
+}
+
+.zenmap-link-line {
+  stroke: rgba(24, 196, 230, 0.34);
+  stroke-width: 1.8;
+}
+
+.zenmap-link-flow {
+  stroke: var(--kali-cyan);
+  stroke-width: 2;
+  stroke-dasharray: 6 10;
+  animation: zenmapFlow 1.6s linear infinite;
+}
+
+.zenmap-link-flow.is-selected {
+  stroke: #4ce09b;
+  stroke-width: 2.5;
+}
+
+@keyframes zenmapFlow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+.zenmap-node-group {
+  cursor: pointer;
+}
+
+.zenmap-node-group:hover .zenmap-node-outer {
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 8px rgba(24, 196, 230, 0.45));
+}
+
+.zenmap-hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(18, 24, 36, 0.94);
+  border-top: 1px solid var(--kali-border-default);
+  flex-shrink: 0;
+}
+
+.zenmap-output-pre {
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--kali-bg-abyss);
+  color: #d6e2f2;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  overflow: auto;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+/* ==========================================================================
+   4. KaliProxy Repeater (Burp Suite Repeater Style)
+   ========================================================================== */
+
+.proxy-presets-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 5px 10px;
+  background: var(--kali-bg-base);
+  border-bottom: 1px solid var(--kali-border-default);
+  flex-shrink: 0;
+}
+
+.proxy-split {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  flex: 1 1 auto;
+  min-height: 200px;
+  overflow: hidden;
+}
+
+.proxy-req-pane {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--kali-border-default);
+  background: var(--kali-bg-surface);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.proxy-res-pane {
+  display: flex;
+  flex-direction: column;
+  background: var(--kali-bg-base);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.proxy-pane-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--kali-bg-elevated);
+  border-bottom: 1px solid var(--kali-border-subtle);
+  flex-shrink: 0;
+}
+
+.proxy-editor-group {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.proxy-textarea {
+  width: 100%;
+  resize: none;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.45;
+  background: var(--kali-bg-abyss);
+  color: var(--kali-text-primary);
+}
+
+.proxy-raw-view {
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--kali-bg-abyss);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.48;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+}
+
+.proxy-loot-box {
+  margin: 8px 10px 4px 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  background: rgba(46, 194, 126, 0.08);
+  border: 1px solid rgba(46, 194, 126, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+  max-height: 145px;
+  overflow-y: auto;
+}
+
+.proxy-loot-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 7px;
+  border-radius: 3px;
+  background: rgba(8, 11, 17, 0.72);
+  border: 1px solid var(--kali-border-subtle);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.proxy-loot-val {
+  color: #ffc057;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  user-select: text;
+}
+
+.proxy-history-pane {
+  height: 122px;
+  min-height: 105px;
+  border-top: 1px solid var(--kali-border-default);
+  background: var(--kali-bg-abyss);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   5. KaliCrypt & Hashcat (Rust Wasm Crypto & Password Cracker)
+   ========================================================================== */
+
+.crypt-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.crypt-split-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.crypt-digest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.crypt-digest-item {
+  display: grid;
+  grid-template-columns: 68px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  background: var(--kali-bg-abyss);
+  border: 1px solid var(--kali-border-subtle);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.crypt-digest-algo {
+  color: var(--kali-cyan);
+  font-weight: 700;
+}
+
+.crypt-digest-hex {
+  color: var(--kali-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: text;
+}
+
+.crypt-ops-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.crypt-result-banner {
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--kali-border-default);
+  background: var(--kali-bg-surface);
+}
+
+.crypt-result-banner.is-cracked {
+  background: linear-gradient(135deg, rgba(46, 194, 126, 0.14) 0%, rgba(18, 24, 36, 0.95) 100%);
+  border-color: rgba(46, 194, 126, 0.5);
+}
+
+.crypt-result-banner.is-failed {
+  background: linear-gradient(135deg, rgba(224, 79, 95, 0.13) 0%, rgba(18, 24, 36, 0.95) 100%);
+  border-color: rgba(224, 79, 95, 0.45);
+}
+
+.crypt-plaintext-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 11px;
+  border-radius: 4px;
+  background: rgba(8, 11, 17, 0.85);
+  border: 1px solid rgba(46, 194, 126, 0.55);
+  color: #4ce09b;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  user-select: text;
+}
+
+.crypt-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.crypt-jwt-json {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: var(--kali-bg-abyss);
+  border: 1px solid var(--kali-border-subtle);
+  color: #8be2ff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  max-height: 145px;
+  overflow: auto;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.crypt-score-bar {
+  width: 56px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--kali-bg-abyss);
+  overflow: hidden;
+  border: 1px solid var(--kali-border-subtle);
+}
+
+.crypt-score-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--kali-blue), var(--kali-cyan));
+}

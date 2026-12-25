@@ -1,0 +1,18 @@
+{
+  "name": "kali-wasm-os",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "KaliWasm OS — Browser-native Linux & Penetration Testing Operating System powered by Rust WebAssembly & WASI",
+  "scripts": {
+    "build:wasm": "bash scripts/build-wasm.sh",
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "bash scripts/build-wasm.sh && tsc --noEmit && vite build",
+    "build:web": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  }
+}

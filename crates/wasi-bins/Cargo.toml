@@ -1,0 +1,27 @@
+[package]
+name = "wasi-bins"
+version = "0.1.0"
+edition = "2021"
+description = "KaliWasm OS Standalone WASI Preview 1 Userland Binaries"
+
+[[bin]]
+name = "wasi-sysinfo"
+path = "src/bin/wasi-sysinfo.rs"
+
+[[bin]]
+name = "wasi-hash"
+path = "src/bin/wasi-hash.rs"
+
+[[bin]]
+name = "wasi-xor"
+path = "src/bin/wasi-xor.rs"
+
+[[bin]]
+name = "wasi-ctf"
+path = "src/bin/wasi-ctf.rs"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

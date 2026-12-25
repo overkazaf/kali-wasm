@@ -1,0 +1,992 @@
+/* ==========================================================================
+   KaliWasm OS — Core System Applications CSS
+   QTerminal, Thunar File Manager, Mousepad Editor, Xfce Task Manager
+   Strictly zero purple/violet accents — Kali Blue, Cyan, Emerald, Amber, Crimson
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. QTerminal (Multi-Tab Kali Linux Terminal + ANSI Renderer)
+   -------------------------------------------------------------------------- */
+.qt-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--kali-bg-terminal);
+  color: var(--kali-text-primary);
+  font-family: var(--font-mono);
+}
+
+.qt-tabbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 3px 6px 0;
+  background: var(--kali-bg-titlebar);
+  border-bottom: 1px solid var(--kali-border-subtle);
+  flex-shrink: 0;
+}
+
+.qt-tabs-list {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow-x: auto;
+  min-width: 0;
+  flex: 1;
+  scrollbar-width: none;
+}
+
+.qt-tabs-list::-webkit-scrollbar {
+  display: none;
+}
+
+.qt-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 27px;
+  padding: 0 8px 0 10px;
+  border-radius: 5px 5px 0 0;
+  border: 1px solid transparent;
+  border-bottom: none;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--kali-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 100ms ease, color 100ms ease;
+}
+
+.qt-tab:hover {
+  background: var(--kali-bg-hover);
+  color: var(--kali-text-primary);
+}
+
+.qt-tab.is-active {
+  background: var(--kali-bg-terminal);
+  border-color: var(--kali-border-default);
+  color: var(--kali-cyan);
+  font-weight: 600;
+}
+
+.qt-tab.is-root.is-active {
+  color: #ff7a88;
+}
+
+.qt-tab-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--kali-text-muted);
+  font-size: 12px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+}
+
+.qt-tab-close:hover {
+  background: var(--kali-red);
+  color: #ffffff;
+}
+
+.qt-tabbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 3px;
+  flex-shrink: 0;
+}
+
+.qt-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--kali-border-subtle);
+  background: var(--kali-bg-elevated);
+  color: var(--kali-text-secondary);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 100ms ease, color 100ms ease;
+}
+
+.qt-icon-btn:hover {
+  background: var(--kali-bg-hover);
+  color: var(--kali-text-primary);
+}
+
+/* Quick-Command Pill Strip */
+.qt-quickbar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  background: rgba(18, 24, 36, 0.86);
+  border-bottom: 1px solid var(--kali-border-subtle);
+  overflow-x: auto;
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+
+.qt-quickbar::-webkit-scrollbar {
+  display: none;
+}
+
+.qt-quickbar[hidden] {
+  display: none !important;
+}
+
+.qt-quick-label {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--kali-text-muted);
+  margin-right: 2px;
+  flex-shrink: 0;
+}
+
+.qt-quick-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 21px;
+  padding: 0 8px;
+  border-radius: 11px;
+  border: 1px solid rgba(43, 125, 233, 0.28);
+  background: rgba(43, 125, 233, 0.1);
+  color: #8cc0ff;
+  font-family: var(--font-mono);
+  font-size: 10.8px;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
+}
+
+.qt-quick-pill:hover {
+  background: rgba(43, 125, 233, 0.24);
+  border-color: var(--kali-blue-bright);
+  color: #ffffff;
+}
+
+/* Terminal Scrollable Viewport */
+.qt-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 12px 18px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.48;
+  cursor: text;
+  user-select: text;
+}
+
+.qt-history {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.qt-entry {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.qt-output {
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--kali-text-primary);
+}
+
+.qt-output-stderr {
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: #ff7a88;
+}
+
+/* Authentic Kali Linux Two-Line Prompt */
+.qt-prompt-block {
+  margin-top: 4px;
+}
+
+.qt-prompt-line1 {
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-height: 1.35;
+}
+
+.qt-prompt-line2 {
+  display: flex;
+  align-items: center;
+  line-height: 1.35;
+}
+
+.qt-p-frame {
+  color: #2ec27e;
+}
+
+.qt-p-frame.is-user {
+  color: #2b7de9;
+}
+
+.qt-p-frame.is-root {
+  color: #e04f5f;
+}
+
+.qt-p-ident-user {
+  color: #18c4e6;
+  font-weight: 700;
+}
+
+.qt-p-ident-root {
+  color: #ff5f70;
+  font-weight: 700;
+}
+
+.qt-p-cwd {
+  color: var(--kali-text-primary);
+  font-weight: 600;
+}
+
+.qt-p-sym-user {
+  color: #4794ff;
+  font-weight: 700;
+  margin-right: 7px;
+  flex-shrink: 0;
+}
+
+.qt-p-sym-root {
+  color: #ff5f70;
+  font-weight: 700;
+  margin-right: 7px;
+  flex-shrink: 0;
+}
+
+.qt-cmd-echo {
+  color: var(--kali-text-primary);
+  font-weight: 500;
+}
+
+.qt-input {
+  flex: 1;
+  min-width: 80px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--kali-text-primary);
+  caret-color: var(--kali-cyan);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.35;
+  padding: 0;
+  margin: 0;
+}
+
+.qt-input:disabled {
+  opacity: 0.6;
+}
+
+.qt-completions {
+  margin-top: 4px;
+  padding: 5px 8px;
+  border-radius: var(--radius-xs);
+  background: rgba(23, 31, 46, 0.85);
+  border: 1px solid var(--kali-border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 11.5px;
+  color: var(--kali-cyan);
+}
+
+.qt-completions[hidden] {
+  display: none !important;
+}
+
+/* ANSI SGR Classes (Zero purple/violet — slot 5 uses tactical Kali Cyan-Teal) */
+.ansi-bold {
+  font-weight: 700;
+}
+.ansi-dim {
+  opacity: 0.68;
+}
+.ansi-italic {
+  font-style: italic;
+}
+.ansi-underline {
+  text-decoration: underline;
+}
+
+.ansi-fg-30 { color: #3b4659; }
+.ansi-fg-31 { color: #e04f5f; }
+.ansi-fg-32 { color: #2ec27e; }
+.ansi-fg-33 { color: #f5a623; }
+.ansi-fg-34 { color: #3b8eea; }
+.ansi-fg-35 { color: #22b8cf; }
+.ansi-fg-36 { color: #18c4e6; }
+.ansi-fg-37 { color: #d5e0f0; }
+
+.ansi-fg-90 { color: #697a92; }
+.ansi-fg-91 { color: #ff7382; }
+.ansi-fg-92 { color: #4ce09b; }
+.ansi-fg-93 { color: #ffc25c; }
+.ansi-fg-94 { color: #58a6ff; }
+.ansi-fg-95 { color: #5ce1e6; }
+.ansi-fg-96 { color: #63e6ff; }
+.ansi-fg-97 { color: #ffffff; }
+
+.ansi-bg-40 { background-color: #161d29; }
+.ansi-bg-41 { background-color: rgba(224, 79, 95, 0.32); }
+.ansi-bg-42 { background-color: rgba(46, 194, 126, 0.28); }
+.ansi-bg-43 { background-color: rgba(245, 166, 35, 0.28); }
+.ansi-bg-44 { background-color: rgba(43, 125, 233, 0.32); }
+.ansi-bg-45 { background-color: rgba(24, 196, 230, 0.25); }
+.ansi-bg-46 { background-color: rgba(24, 196, 230, 0.32); }
+.ansi-bg-47 { background-color: rgba(213, 224, 240, 0.22); }
+
+/* --------------------------------------------------------------------------
+   2. Thunar File Manager
+   -------------------------------------------------------------------------- */
+.thunar-root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--kali-bg-window);
+  color: var(--kali-text-primary);
+}
+
+.thunar-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--kali-bg-surface);
+  border-bottom: 1px solid var(--kali-border-subtle);
+  flex-shrink: 0;
+}
+
+.thunar-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.thunar-path-form {
+  flex: 1;
+  min-width: 120px;
+  display: flex;
+}
+
+.thunar-path-input {
+  width: 100%;
+  height: 28px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.thunar-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.thunar-sidebar {
+  width: 210px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding: 8px 6px;
+  background: var(--kali-bg-base);
+  border-right: 1px solid var(--kali-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.thunar-sidebar-heading {
+  padding: 4px 8px 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--kali-text-muted);
+}
+
+.thunar-place-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 9px;
+  border-radius: var(--radius-xs);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--kali-text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 100ms ease, color 100ms ease;
+}
+
+.thunar-place-btn:hover {
+  background: var(--kali-bg-hover);
+  color: var(--kali-text-primary);
+}
+
+.thunar-place-btn.is-active {
+  background: var(--kali-blue-dim);
+  border-color: rgba(43, 125, 233, 0.38);
+  color: var(--kali-text-accent);
+  font-weight: 600;
+}
+
+.thunar-place-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.thunar-place-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.thunar-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.thunar-action-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  background: var(--kali-bg-elevated);
+  border-bottom: 1px solid var(--kali-border-subtle);
+  font-size: 11.5px;
+  flex-shrink: 0;
+}
+
+.thunar-action-strip[hidden] {
+  display: none !important;
+}
+
+.thunar-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.thunar-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Thunar Grid View */
+.thunar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+  padding: 12px;
+}
+
+.thunar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--kali-text-primary);
+  cursor: pointer;
+  text-align: center;
+  transition: background 100ms ease, border-color 100ms ease;
+}
+
+.thunar-card:hover {
+  background: var(--kali-bg-hover);
+  border-color: var(--kali-border-subtle);
+}
+
+.thunar-card.is-selected {
+  background: var(--kali-blue-dim);
+  border-color: rgba(43, 125, 233, 0.5);
+}
+
+.thunar-card-icon {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thunar-card-icon svg {
+  width: 36px;
+  height: 36px;
+}
+
+.thunar-card-name {
+  font-size: 11.5px;
+  font-weight: 500;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.thunar-card-meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--kali-text-muted);
+}
+
+/* Thunar List View */
+.thunar-row-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.thunar-row-name svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.thunar-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px;
+  background: var(--kali-bg-titlebar);
+  border-top: 1px solid var(--kali-border-subtle);
+  font-size: 11px;
+  color: var(--kali-text-secondary);
+  flex-shrink: 0;
+}
+
+/* Thunar Row Context Menu */
+.thunar-ctx-menu {
+  position: fixed;
+  z-index: 6600;
+  min-width: 205px;
+  padding: 5px;
+  background: var(--kali-bg-surface);
+  border: 1px solid var(--kali-border-default);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-popover);
+}
+
+.thunar-ctx-menu[hidden] {
+  display: none !important;
+}
+
+/* Inline App Sub-Modal (Thunar & Mousepad VFS Dialogs) */
+.app-inline-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 9, 15, 0.68);
+  backdrop-filter: blur(2px);
+}
+
+.app-inline-modal[hidden] {
+  display: none !important;
+}
+
+.app-inline-card {
+  width: 400px;
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 24px);
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--kali-bg-surface);
+  border: 1px solid var(--kali-border-default);
+  box-shadow: var(--shadow-popover);
+}
+
+.app-inline-title {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: var(--kali-text-primary);
+}
+
+.app-inline-list {
+  max-height: 220px;
+  overflow-y: auto;
+  margin-top: 8px;
+  border: 1px solid var(--kali-border-subtle);
+  border-radius: var(--radius-xs);
+  background: var(--kali-bg-abyss);
+}
+
+.app-inline-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-bottom: 1px solid var(--kali-border-subtle);
+  background: transparent;
+  color: var(--kali-text-primary);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.app-inline-row:hover {
+  background: var(--kali-bg-hover);
+}
+
+/* --------------------------------------------------------------------------
+   3. Mousepad Text & Code Editor
+   -------------------------------------------------------------------------- */
+.mp-root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--kali-bg-window);
+  color: var(--kali-text-primary);
+}
+
+.mp-tabbar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 6px 0;
+  background: var(--kali-bg-titlebar);
+  border-bottom: 1px solid var(--kali-border-subtle);
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.mp-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 27px;
+  padding: 0 8px 0 10px;
+  border-radius: 5px 5px 0 0;
+  border: 1px solid transparent;
+  border-bottom: none;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--kali-text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.mp-tab:hover {
+  background: var(--kali-bg-hover);
+  color: var(--kali-text-primary);
+}
+
+.mp-tab.is-active {
+  background: var(--kali-bg-surface);
+  border-color: var(--kali-border-default);
+  color: var(--kali-text-accent);
+  font-weight: 600;
+}
+
+.mp-dirty-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--kali-amber);
+}
+
+.mp-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  background: var(--kali-bg-abyss);
+  overflow: hidden;
+}
+
+.mp-gutter {
+  width: 48px;
+  flex-shrink: 0;
+  padding: 10px 8px 18px 4px;
+  background: var(--kali-bg-base);
+  border-right: 1px solid var(--kali-border-subtle);
+  color: var(--kali-text-muted);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.52;
+  text-align: right;
+  overflow: hidden;
+  user-select: none;
+  white-space: pre;
+}
+
+.mp-textarea {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 10px 12px 18px;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--kali-text-primary);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.52;
+  white-space: pre;
+  overflow: auto;
+  tab-size: 2;
+}
+
+.mp-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px;
+  background: var(--kali-bg-titlebar);
+  border-top: 1px solid var(--kali-border-subtle);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--kali-text-secondary);
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   4. Xfce Task Manager & Wasm Kernel Monitor
+   -------------------------------------------------------------------------- */
+.tm-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--kali-bg-window);
+  color: var(--kali-text-primary);
+}
+
+.tm-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px;
+  background: var(--kali-bg-base);
+  border-bottom: 1px solid var(--kali-border-subtle);
+  flex-shrink: 0;
+}
+
+.tm-metric-card {
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--kali-bg-surface);
+  border: 1px solid var(--kali-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tm-metric-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--kali-text-muted);
+}
+
+.tm-metric-value {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--kali-text-primary);
+}
+
+.tm-metric-sub {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--kali-text-secondary);
+}
+
+.tm-meter {
+  height: 4px;
+  width: 100%;
+  margin-top: 3px;
+  border-radius: 2px;
+  background: rgba(148, 173, 209, 0.14);
+  overflow: hidden;
+}
+
+.tm-meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--kali-blue) 0%, var(--kali-cyan) 100%);
+  transition: width 200ms ease;
+}
+
+.tm-view-container {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.tm-pane {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.tm-pane[hidden] {
+  display: none !important;
+}
+
+/* WASI Userland Launcher Split Layout */
+.tm-wasi-layout {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+
+.tm-wasi-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--kali-border-subtle);
+  background: var(--kali-bg-base);
+  padding: 10px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tm-wasi-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 9px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--kali-border-subtle);
+  background: var(--kali-bg-surface);
+  color: var(--kali-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background 100ms ease, border-color 100ms ease;
+}
+
+.tm-wasi-item:hover {
+  background: var(--kali-bg-hover);
+}
+
+.tm-wasi-item.is-selected {
+  background: var(--kali-blue-dim);
+  border-color: rgba(43, 125, 233, 0.55);
+}
+
+.tm-wasi-item-name {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--kali-cyan);
+}
+
+.tm-wasi-item-path {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--kali-text-muted);
+  word-break: break-all;
+}
+
+.tm-wasi-main {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tm-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.tm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tm-field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--kali-text-secondary);
+}
+
+.tm-console-box {
+  flex: 1;
+  min-height: 130px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--kali-border-default);
+  background: var(--kali-bg-abyss);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.48;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+}
+
+/* Kernel dmesg viewer */
+.tm-dmesg-view {
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.52;
+  background: var(--kali-bg-abyss);
+  min-height: 100%;
+  user-select: text;
+}
+
+.tm-dmesg-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
