@@ -4,6 +4,7 @@ use crate::types::DisasmInstruction;
 
 #[derive(Default)]
 pub struct DisasmContext<'a> {
+    pub is_32bit: bool,
     pub binary: Option<&'a [u8]>,
     pub load_segments: Vec<(u64, u64, usize, usize)>, // (vaddr, memsz, file_off, filesz)
     pub func_labels: HashMap<u64, String>,
@@ -462,7 +463,7 @@ fn decode_one(
     let mut rex_x = false;
     let mut rex_b = false;
 
-    if pos < slice.len() && (0x40..=0x4f).contains(&slice[pos]) {
+    if !ctx.is_32bit && pos < slice.len() && (0x40..=0x4f).contains(&slice[pos]) {
         let rex = slice[pos];
         has_rex = true;
         rex_w = (rex & 0x08) != 0;
@@ -487,8 +488,12 @@ fn decode_one(
 
     let resolve_rip = |end_pos: usize, rip_disp: Option<i32>| -> Option<String> {
         let disp = rip_disp?;
-        let next_ip = vaddr.wrapping_add(end_pos as u64);
-        let target = (next_ip as i64).wrapping_add(disp as i64) as u64;
+        let target = if ctx.is_32bit {
+            (disp as u32) as u64
+        } else {
+            let next_ip = vaddr.wrapping_add(end_pos as u64);
+            (next_ip as i64).wrapping_add(disp as i64) as u64
+        };
         if let Some(desc) = ctx.describe_target_addr(target) {
             Some(desc)
         } else {
@@ -496,7 +501,7 @@ fn decode_one(
         }
     };
 
-    match op {
+    let (dec_len, dec_mnem, mut dec_ops, dec_comment) = match op {
         // Standard ALU opcodes: 0x00..=0x3d
         0x00..=0x3d if (op & 0x07) <= 5 => {
             let alu_idx = ((op >> 3) & 0x07) as usize;
@@ -568,15 +573,39 @@ fn decode_one(
             }
         }
 
-        // push r64 / pop r64
+        // 32-bit mode: inc r32 / dec r32 (0x40..=0x4f)
+        0x40..=0x47 if ctx.is_32bit => {
+            let reg = (op - 0x40) as usize;
+            let size = if op_size_16 { OpSize::B16 } else { OpSize::B32 };
+            (pos, "inc".to_string(), reg_name(reg, size, false).to_string(), None)
+        }
+        0x48..=0x4f if ctx.is_32bit => {
+            let reg = (op - 0x48) as usize;
+            let size = if op_size_16 { OpSize::B16 } else { OpSize::B32 };
+            (pos, "dec".to_string(), reg_name(reg, size, false).to_string(), None)
+        }
+
+        // push r32/r64 / pop r32/r64
         0x50..=0x57 => {
             let reg = ((op - 0x50) | if rex_b { 8 } else { 0 }) as usize;
-            let size = if op_size_16 && !rex_w { OpSize::B16 } else { OpSize::B64 };
+            let size = if op_size_16 && !rex_w {
+                OpSize::B16
+            } else if ctx.is_32bit {
+                OpSize::B32
+            } else {
+                OpSize::B64
+            };
             (pos, "push".to_string(), reg_name(reg, size, has_rex).to_string(), None)
         }
         0x58..=0x5f => {
             let reg = ((op - 0x58) | if rex_b { 8 } else { 0 }) as usize;
-            let size = if op_size_16 && !rex_w { OpSize::B16 } else { OpSize::B64 };
+            let size = if op_size_16 && !rex_w {
+                OpSize::B16
+            } else if ctx.is_32bit {
+                OpSize::B32
+            } else {
+                OpSize::B64
+            };
             (pos, "pop".to_string(), reg_name(reg, size, has_rex).to_string(), None)
         }
 
@@ -1265,7 +1294,33 @@ fn decode_one(
         }
 
         _ => fallback_byte(slice[0]),
+    };
+
+    let mut final_comment = dec_comment;
+    if ctx.is_32bit {
+        if dec_ops.contains('[') {
+            for (r64, r32) in [
+                ("rax", "eax"),
+                ("rcx", "ecx"),
+                ("rdx", "edx"),
+                ("rbx", "ebx"),
+                ("rsp", "esp"),
+                ("rbp", "ebp"),
+                ("rsi", "esi"),
+                ("rdi", "edi"),
+                ("rip + ", ""),
+            ] {
+                if dec_ops.contains(r64) {
+                    dec_ops = dec_ops.replace(r64, r32);
+                }
+            }
+        }
+        if dec_mnem == "int" && dec_ops == "0x80" && final_comment.is_none() {
+            final_comment = Some("Linux i386 syscall".to_string());
+        }
     }
+
+    (dec_len, dec_mnem, dec_ops, final_comment)
 }
 
 fn prefixed_str_op(base: &str, rep_f3: bool, repne_f2: bool) -> String {

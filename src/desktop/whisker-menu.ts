@@ -35,10 +35,30 @@ const CURATED_CLI_SHORTCUTS: Array<{
   id: string;
   name: string;
   description: string;
-  command: string;
+  command?: string;
+  kind?: 'GUI' | 'CLI';
+  launch?: (os: KaliOSContext) => void;
   categories: KaliCategory[];
   iconSvg?: string;
 }> = [
+  {
+    id: 'curated-x86-hw-vm',
+    name: 'x86 Linux 6.8 Hardware VM',
+    description: 'Boot Ring-0 Linux 6.8.12 i686 kernel (v86 Wasm JIT) with ttyS0 PTY & VirtIO 9P /mnt',
+    kind: 'GUI',
+    iconSvg: KALI_ICONS.linuxVm,
+    categories: ['favorites', '07-reverse-engineering', '10-system-utilities'],
+    launch: (os) => os.openApp('linux-vm'),
+  },
+  {
+    id: 'curated-kali-net-relay',
+    name: 'Kali-Net-Relay Tunnel Hub',
+    description: 'Switch eth0 between Wasm NAT + DoH, Public WSS L2 Switch & Kali-Net-Relay full-port tunnel',
+    kind: 'GUI',
+    iconSvg: KALI_ICONS.netHub,
+    categories: ['favorites', '01-info-gathering', '06-sniffing-spoofing', '10-system-utilities'],
+    launch: (os) => os.openApp('net-hub'),
+  },
   {
     id: 'cli-nmap',
     name: 'nmap (Network Mapper)',
@@ -289,12 +309,16 @@ export class WhiskerMenu {
       id: tool.id,
       name: tool.name,
       description: tool.description,
-      kind: 'CLI',
+      kind: tool.kind ?? 'CLI',
       iconSvg: tool.iconSvg ?? KALI_ICONS.cliTool,
       categories: tool.categories,
-      keywords: `${tool.name} ${tool.description} ${tool.command}`.toLowerCase(),
+      keywords: `${tool.name} ${tool.description} ${tool.command ?? ''}`.toLowerCase(),
       launch: (os) => {
-        os.runInTerminal(tool.command);
+        if (tool.launch) {
+          tool.launch(os);
+        } else if (tool.command) {
+          os.runInTerminal(tool.command);
+        }
       },
     }));
 

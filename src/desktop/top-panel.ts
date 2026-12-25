@@ -1,7 +1,10 @@
 import type {
   AppId,
+  HardwareVmClientInterface,
   KaliOSContext,
   KernelClientInterface,
+  NetBackendMode,
+  NetRouterStatus,
   SecWasmClientInterface,
 } from '../types/os';
 import { KALI_ICONS } from './icons';
@@ -23,6 +26,28 @@ function formatUptime(sec: number): string {
   return `${mins}m ${rem}s`;
 }
 
+function formatEth0TrayLabel(mode: NetBackendMode): string {
+  switch (mode) {
+    case 'wasm-nat':
+      return 'eth0: NAT';
+    case 'public-wss':
+      return 'eth0: WSS';
+    case 'local-relay':
+      return 'eth0: RELAY';
+  }
+}
+
+function formatNetBackendFull(mode: NetBackendMode): string {
+  switch (mode) {
+    case 'wasm-nat':
+      return 'Wasm NAT + DoH + L2 Mesh';
+    case 'public-wss':
+      return 'Public WSS L2 Switch';
+    case 'local-relay':
+      return 'Kali-Net-Relay Sidecar';
+  }
+}
+
 export class TopPanel {
   private el: HTMLElement;
   private appMenuBtnEl: HTMLButtonElement;
@@ -31,10 +56,12 @@ export class TopPanel {
   private sparkCanvasEl: HTMLCanvasElement;
   private sparkLabelEl: HTMLElement;
   private netBtnEl: HTMLButtonElement;
+  private netLabelEl: HTMLElement;
   private kernelBtnEl: HTMLButtonElement;
   private undercoverBtnEl: HTMLButtonElement;
   private clockBtnEl: HTMLButtonElement;
 
+  private netPopoverEl: HTMLElement;
   private kernelPopoverEl: HTMLElement;
   private sessionPopoverEl: HTMLElement;
   private snapshotInputEl: HTMLInputElement;
@@ -45,11 +72,13 @@ export class TopPanel {
   private pollTimer: number | null = null;
   private clockTimer: number | null = null;
   private unsubPackets: (() => void) | null = null;
+  private unsubNetStatus: (() => void) | null = null;
 
   constructor(
     hostEl: HTMLElement,
     private kernel: KernelClientInterface,
     private sec: SecWasmClientInterface,
+    private hwVm: HardwareVmClientInterface,
     private wm: WindowManager,
     private whisker: WhiskerMenu,
     private undercover: UndercoverController,
@@ -60,6 +89,8 @@ export class TopPanel {
     this.el.id = 'kali-top-panel';
     this.el.setAttribute('role', 'banner');
     this.el.setAttribute('aria-label', 'Xfce4 Top Panel');
+
+    const initNetStatus = this.hwVm.getNetStatus();
 
     this.el.innerHTML = `
       <div class="kali-panel-cluster" id="kali-panel-left">
@@ -76,6 +107,9 @@ export class TopPanel {
           </button>
           <button type="button" class="kali-quick-btn" id="kali-ql-qterminal" data-quick-launch="qterminal" title="Launch QTerminal">
             ${KALI_ICONS.qterminal}
+          </button>
+          <button type="button" class="kali-quick-btn" id="kali-ql-linux-vm" data-quick-launch="linux-vm" title="Launch x86 Linux 6.8 VM">
+            ${KALI_ICONS.linuxVm}
           </button>
           <button type="button" class="kali-quick-btn" id="kali-ql-thunar" data-quick-launch="thunar" title="Launch Thunar Files">
             ${KALI_ICONS.thunar}
@@ -109,12 +143,12 @@ export class TopPanel {
           <span id="kali-tray-mem-label">384K</span>
         </button>
 
-        <button type="button" class="kali-tray-pill" id="kali-tray-net" title="eth0: 10.13.37.2/24 — Click for KaliShark (Shift+Click for Zenmap)">
+        <button type="button" class="kali-tray-pill" id="kali-tray-net" title="eth0 Virtual NIC & Tunnel Status — Click for Network Status (Shift+Click for Network Hub)">
           <span class="kali-net-led"></span>
-          <span>eth0: 10.13.37.2</span>
+          <span id="kali-tray-net-label">${formatEth0TrayLabel(initNetStatus.mode)}</span>
         </button>
 
-        <button type="button" class="kali-tray-pill" id="kali-tray-kernel" title="Linux 6.12.8-kali-wasm Microkernel Telemetry">
+        <button type="button" class="kali-tray-pill" id="kali-tray-kernel" title="Linux 6.12.8-kali-wasm & x86 Linux 6.8 Telemetry">
           <span>WASM32</span>
         </button>
 
@@ -129,6 +163,13 @@ export class TopPanel {
     `;
 
     hostEl.appendChild(this.el);
+
+    // Build eth0 Network & Tunnel Status Popover
+    this.netPopoverEl = document.createElement('div');
+    this.netPopoverEl.id = 'kali-net-popover';
+    this.netPopoverEl.className = 'kali-popover';
+    this.netPopoverEl.hidden = true;
+    hostEl.appendChild(this.netPopoverEl);
 
     // Build Kernel Status Popover
     this.kernelPopoverEl = document.createElement('div');
@@ -180,6 +221,7 @@ export class TopPanel {
     this.sparkCanvasEl = this.el.querySelector<HTMLCanvasElement>('#kali-tray-sparkline')!;
     this.sparkLabelEl = this.el.querySelector<HTMLElement>('#kali-tray-mem-label')!;
     this.netBtnEl = this.el.querySelector<HTMLButtonElement>('#kali-tray-net')!;
+    this.netLabelEl = this.el.querySelector<HTMLElement>('#kali-tray-net-label')!;
     this.kernelBtnEl = this.el.querySelector<HTMLButtonElement>('#kali-tray-kernel')!;
     this.undercoverBtnEl = this.el.querySelector<HTMLButtonElement>('#kali-undercover-btn')!;
     this.clockBtnEl = this.el.querySelector<HTMLButtonElement>('#kali-tray-clock')!;
@@ -200,8 +242,10 @@ export class TopPanel {
   }
 
   public closePopovers(): void {
+    this.netPopoverEl.hidden = true;
     this.kernelPopoverEl.hidden = true;
     this.sessionPopoverEl.hidden = true;
+    this.netBtnEl.classList.remove('is-active');
     this.kernelBtnEl.classList.remove('is-active');
     this.clockBtnEl.classList.remove('is-active');
   }
@@ -210,6 +254,7 @@ export class TopPanel {
     if (!target) return false;
     return (
       this.el.contains(target) ||
+      this.netPopoverEl.contains(target) ||
       this.kernelPopoverEl.contains(target) ||
       this.sessionPopoverEl.contains(target)
     );
@@ -253,21 +298,28 @@ export class TopPanel {
       this.osGetter().openApp('task-manager');
     });
 
-    // Network Activity Indicator -> Open KaliShark (or Zenmap on Shift/fallback)
+    // Network Activity Indicator -> Toggle Quick Network Status Popover (Shift+Click opens Network Hub)
     this.netBtnEl.addEventListener('click', (e) => {
+      e.stopPropagation();
       this.whisker.close();
+      if (e.shiftKey) {
+        this.closePopovers();
+        this.osGetter().openApp('net-hub');
+        return;
+      }
+      const willOpen = this.netPopoverEl.hidden;
       this.closePopovers();
-      if (e.shiftKey || !this.wm.getApp('kali-shark')) {
-        this.osGetter().openApp('zenmap');
-      } else {
-        this.osGetter().openApp('kali-shark');
+      if (willOpen) {
+        this.renderNetPopover();
+        this.netPopoverEl.hidden = false;
+        this.netBtnEl.classList.add('is-active');
       }
     });
     this.netBtnEl.addEventListener('contextmenu', (e) => {
       e.preventDefault();
       this.whisker.close();
       this.closePopovers();
-      this.osGetter().openApp('zenmap');
+      this.osGetter().openApp('net-hub');
     });
 
     // Kernel Status Pill -> Toggle Kernel Telemetry Popover
@@ -356,9 +408,17 @@ export class TopPanel {
       this.renderWindowTabs();
     });
 
-    // Listen to Network Packets for live cyan blink
+    // Listen to Network Packets & x86 VM Net Router Status for live cyan blink & eth0 mode label
     this.unsubPackets = this.kernel.onPacketsChanged(() => {
       this.triggerNetworkBlink();
+    });
+
+    this.unsubNetStatus = this.hwVm.onNetStatusChange((status: NetRouterStatus) => {
+      this.netLabelEl.textContent = formatEth0TrayLabel(status.mode);
+      this.triggerNetworkBlink();
+      if (!this.netPopoverEl.hidden) {
+        this.renderNetPopover();
+      }
     });
   }
 
@@ -392,10 +452,67 @@ export class TopPanel {
     }
   }
 
+  private renderNetPopover(): void {
+    const net = this.hwVm.getNetStatus();
+    const vmIpDisplay = net.vmIp?.includes('/') ? net.vmIp : `${net.vmIp || '10.0.2.15'}/24`;
+    const badgeClass = net.connected ? 'kali-badge-green' : 'kali-badge-amber';
+    const stateLabel = net.connected
+      ? net.relayEngine
+        ? `ONLINE (${net.relayEngine})`
+        : 'ONLINE'
+      : 'OFFLINE';
+
+    this.netPopoverEl.innerHTML = `
+      <div class="kali-popover-title">
+        <span>eth0 Virtual NIC &amp; Tunnel</span>
+        <span class="kali-badge ${badgeClass}">${stateLabel}</span>
+      </div>
+      <div class="kali-kv-grid">
+        <span class="kali-kv-key">Active Backend</span>
+        <span class="kali-kv-val">${formatNetBackendFull(net.mode)}</span>
+        <span class="kali-kv-key">x86 VM IP (eth0)</span>
+        <span class="kali-kv-val">${vmIpDisplay}</span>
+        <span class="kali-kv-key">Gateway / DNS</span>
+        <span class="kali-kv-val">${net.gatewayIp || '10.0.2.2'} • ${net.dnsIp || '10.0.2.3'}</span>
+        <span class="kali-kv-key">Cyber Range L3</span>
+        <span class="kali-kv-val">10.13.37.2/24</span>
+        <span class="kali-kv-key">TX / RX Frames</span>
+        <span class="kali-kv-val">${net.txFrames} / ${net.rxFrames} (${formatBytes(net.txBytes + net.rxBytes)})</span>
+        <span class="kali-kv-key">Flows / L2 Peers</span>
+        <span class="kali-kv-val">${net.activeTcpFlows} TCP • ${net.broadcastPeers} peers</span>
+      </div>
+      <div class="kali-net-popover-actions">
+        <button type="button" class="kali-btn kali-btn-sm" id="kali-net-open-shark">
+          KaliShark
+        </button>
+        <button type="button" class="kali-btn kali-btn-sm" id="kali-net-open-vm">
+          x86 VM
+        </button>
+        <button type="button" class="kali-btn kali-btn-sm kali-btn-primary" id="kali-net-open-hub">
+          Network Hub
+        </button>
+      </div>
+    `;
+
+    this.netPopoverEl.querySelector<HTMLButtonElement>('#kali-net-open-shark')?.addEventListener('click', () => {
+      this.closePopovers();
+      this.osGetter().openApp('kali-shark');
+    });
+    this.netPopoverEl.querySelector<HTMLButtonElement>('#kali-net-open-vm')?.addEventListener('click', () => {
+      this.closePopovers();
+      this.osGetter().openApp('linux-vm');
+    });
+    this.netPopoverEl.querySelector<HTMLButtonElement>('#kali-net-open-hub')?.addEventListener('click', () => {
+      this.closePopovers();
+      this.osGetter().openApp('net-hub');
+    });
+  }
+
   private renderKernelPopover(): void {
     const stats = this.kernel.getStats();
     const totalWasmBytes = (stats.wasmMemoryBytes || 0) + (this.sec.wasmMemoryBytes || 0);
     const secPages = Math.ceil((this.sec.wasmMemoryBytes || 0) / 65536);
+    const vmState = this.hwVm.state.toUpperCase();
 
     this.kernelPopoverEl.innerHTML = `
       <div class="kali-popover-title">
@@ -405,6 +522,8 @@ export class TopPanel {
       <div class="kali-kv-grid">
         <span class="kali-kv-key">Kernel Release</span>
         <span class="kali-kv-val">${stats.kernelVersion || '6.12.8-kali-wasm'}</span>
+        <span class="kali-kv-key">Hardware x86 VM</span>
+        <span class="kali-kv-val">Linux 6.8.12 (${vmState})</span>
         <span class="kali-kv-key">VFS Inodes</span>
         <span class="kali-kv-val">${stats.vfsTotalNodes} nodes (${formatBytes(stats.vfsUsedBytes)})</span>
         <span class="kali-kv-key">Wasm Linear Pages</span>
@@ -416,13 +535,20 @@ export class TopPanel {
         <span class="kali-kv-key">Uptime</span>
         <span class="kali-kv-val">${formatUptime(stats.uptimeSec)}</span>
       </div>
-      <div style="margin-top: 10px; display: flex; justify-content: flex-end;">
+      <div style="margin-top: 10px; display: flex; gap: 6px; justify-content: flex-end;">
+        <button type="button" class="kali-btn kali-btn-sm" id="kali-kernel-open-vm">
+          x86 Linux VM
+        </button>
         <button type="button" class="kali-btn kali-btn-sm kali-btn-primary" id="kali-kernel-open-tm">
           Open Task Manager
         </button>
       </div>
     `;
 
+    this.kernelPopoverEl.querySelector<HTMLButtonElement>('#kali-kernel-open-vm')?.addEventListener('click', () => {
+      this.closePopovers();
+      this.osGetter().openApp('linux-vm');
+    });
     this.kernelPopoverEl.querySelector<HTMLButtonElement>('#kali-kernel-open-tm')?.addEventListener('click', () => {
       this.closePopovers();
       this.osGetter().openApp('task-manager');
@@ -514,9 +640,15 @@ export class TopPanel {
           this.sparkLabelEl.textContent = `${Math.round(totalMemBytes / 1024)}K`;
         }
 
+        const netStatus = this.hwVm.getNetStatus();
+        this.netLabelEl.textContent = formatEth0TrayLabel(netStatus.mode);
+
         this.drawSparkline();
         if (!this.kernelPopoverEl.hidden) {
           this.renderKernelPopover();
+        }
+        if (!this.netPopoverEl.hidden) {
+          this.renderNetPopover();
         }
       } catch {
         // Ignore transient polling error
@@ -602,5 +734,6 @@ export class TopPanel {
     if (this.clockTimer !== null) window.clearInterval(this.clockTimer);
     if (this.blinkTimer !== null) window.clearTimeout(this.blinkTimer);
     this.unsubPackets?.();
+    this.unsubNetStatus?.();
   }
 }

@@ -2,9 +2,9 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-mkdir -p "$ROOT_DIR/public/wasm/bin" "$ROOT_DIR/public/samples"
+mkdir -p "$ROOT_DIR/public/wasm/bin" "$ROOT_DIR/public/samples" "$ROOT_DIR/public/vm/bin"
 
-if [[ -f "$ROOT_DIR/scripts/build-samples.sh" ]]; then
+if [[ -f "$ROOT_DIR/scripts/build-samples.sh" ]] && command -v gcc >/dev/null 2>&1; then
   bash "$ROOT_DIR/scripts/build-samples.sh"
 fi
 
@@ -35,5 +35,25 @@ if [[ -f "$ROOT_DIR/crates/wasi-bins/Cargo.toml" ]]; then
   done
 fi
 
-echo "[build-wasm] Built WebAssembly artifacts:"
-ls -lh "$ROOT_DIR/public/wasm" "$ROOT_DIR/public/wasm/bin" || true
+if [[ -f "$ROOT_DIR/crates/kali-x86-tools/Cargo.toml" ]] && rustup target list --installed 2>/dev/null | grep -q "i686-unknown-linux-musl"; then
+  echo "[build-wasm] Building native i686 Linux ELF binaries (i686-unknown-linux-musl)..."
+  if [[ -f "$ROOT_DIR/crates/kali-x86-tools/build-x86.sh" ]]; then
+    bash "$ROOT_DIR/crates/kali-x86-tools/build-x86.sh"
+  else
+    cargo build --manifest-path "$ROOT_DIR/crates/kali-x86-tools/Cargo.toml" \
+      --target i686-unknown-linux-musl --release
+    if [[ -f "$ROOT_DIR/crates/kali-x86-tools/target/i686-unknown-linux-musl/release/kali-box" ]]; then
+      cp "$ROOT_DIR/crates/kali-x86-tools/target/i686-unknown-linux-musl/release/kali-box" \
+        "$ROOT_DIR/public/vm/bin/kali-box"
+    fi
+    for elf_bin in crackme_x86 vault_auth_x86; do
+      if [[ -f "$ROOT_DIR/crates/kali-x86-tools/target/i686-unknown-linux-musl/release/$elf_bin" ]]; then
+        cp "$ROOT_DIR/crates/kali-x86-tools/target/i686-unknown-linux-musl/release/$elf_bin" \
+          "$ROOT_DIR/public/vm/bin/${elf_bin}.elf"
+      fi
+    done
+  fi
+fi
+
+echo "[build-wasm] Built WebAssembly & Native x86 Linux ELF artifacts:"
+ls -lh "$ROOT_DIR/public/wasm" "$ROOT_DIR/public/wasm/bin" "$ROOT_DIR/public/vm/bin" || true

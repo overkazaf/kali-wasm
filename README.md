@@ -1,130 +1,103 @@
-# KaliWasm OS (`kali-wasm`)
+# KaliWasm OS v2.0 (`kali-wasm`)
 
 > **Live Online OS (GitHub Pages): [https://overkazaf.github.io/kali-wasm/](https://overkazaf.github.io/kali-wasm/)**
 >
-> **Browser-Native Linux & Penetration Testing Operating System powered by Rust WebAssembly (`wasm32-unknown-unknown`) + WASI Preview 1 (`wasm32-wasip1`)**  
-> Built with a custom Rust Wasm POSIX microkernel, persistent Linux Virtual Filesystem (`IndexedDB`), WASI userland syscall bridge, authentic **Kali Linux Xfce 4 Dark** desktop UI, live virtual Cyber Range (`10.13.37.0/24`), and an integrated Reverse Engineering & Offensive Security GUI/CLI suite.
+> **Dual-Engine Browser Linux & Offensive Security OS**:
+> 1. **Real Hardware `x86` Linux 6.8.12 Kernel (`v86` WebAssembly JIT)** executing genuine native `i686` Linux ELF binaries (`nmap`, `curl`, `nc`, `gobuster`, `redis-cli`, `checksec`, `readelf`, `busybox`, `wget`, `socat`, `lua`) with bidirectional **`Virtio-9P`** desktop file sharing.
+> 2. **Instant-Boot Rust WebAssembly Microkernel (`wasm32-unknown-unknown`) + WASI Preview 1 (`wasm32-wasip1`)** + **ELF32/ELF64 `x86`/`x86_64` Reverse-Engineering & Cryptography Suite**.
+> 3. **3-Mode Hot-Switchable Network Stack** (`In-Browser Wasm NAT + DoH + Multi-Tab L2 Mesh`, `Public WebSocket L2 Switch`, and **`kali-net-relay` Unrestricted Real TCP / UDP / ICMP Tunnel**).
 
 ---
 
 ## Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                     KaliWasm Xfce 4.18 Dark Desktop Shell                       │
-│   Whisker Menu (01-10) • 4 Virtual Workspaces • Window Manager • Undercover     │
-├──────────────────────┬───────────────────────────┬──────────────────────────────┤
-│   System Apps        │   Kali Security GUIs      │   Host Browser Bridge        │
-│ • QTerminal (zsh)    │ • KaliRE (ELF64/Wasm RE)  │ • Drag & Drop Host Binaries  │
-│ • Thunar VFS Files   │ • KaliShark (Wireshark)   │ • IndexedDB VFS Persistence  │
-│ • Mousepad Editor    │ • Zenmap SVG Topology     │ • WASI Preview 1 Syscalls    │
-│ • Task Manager       │ • KaliProxy + KaliCrypt   │ • CORS External HTTP Fetch   │
-├──────────────────────┴───────────┬───────────────┴──────────────────────────────┤
-│  kali_kernel.wasm (Rust Wasm32)  │  kali_sec_wasm.wasm + WASI Binaries (.wasm)  │
-│ • POSIX VFS (/proc /dev /etc)    │ • ELF32/64 + Wasm Binary Parser & checksec   │
-│ • Pipes, Redirects, Globs, Sudo  │ • Table-driven x86_64 Disassembler + Xrefs   │
-│ • 45+ Linux Coreutils            │ • Pure-Rust MD5/SHA1/SHA256/SHA512/NTLM/RC4  │
-│ • 10.13.37.0/24 Cyber Range LAN  │ • High-Speed Wasm Hash Cracker & XOR Bruter  │
-│ • Live eth0 Packet Ring Buffer   │ • Standalone wasm32-wasip1 Userland Apps     │
-└──────────────────────────────────┴──────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│                         KaliWasm Xfce 4.18 Dark Desktop Shell                        │
+│   Whisker Menu (01-10) • 4 Workspaces • KaliRE • KaliShark • Zenmap • Network Hub    │
+├──────────────────────────────────────────┬───────────────────────────────────────────┤
+│  Engine 1: v86 Wasm x86 Hardware VM      │  Engine 2: Rust Wasm Microkernel + WASI   │
+│  • Real Linux 6.8.12 (i686) bzImage      │  • Instant <200ms POSIX VFS + IndexedDB   │
+│  • Native i686 ELF Execution (Ring 0/3)  │  • ELF32/64 x86 & x86_64 Disassembler     │
+│  • Real Kernel TCP/IP Stack + virtio-net │  • Pure-Rust MD5/NTLM/SHA/RC4/XOR/Hashcat │
+│  • Live Virtio-9P Mount (/mnt <-> VFS)   │  • Standalone wasm32-wasip1 Binaries      │
+├──────────────────────────────────────────┴───────────────────────────────────────────┤
+│            Hot-Switchable Layer-2 / Layer-3 Virtual Switch & Packet Tap              │
+│   (Every raw Ethernet frame on eth0 is decoded live into KaliShark Wireshark GUI!)   │
+├──────────────────────────┬─────────────────────────┬─────────────────────────────────┤
+│ Mode 1: Wasm NAT + DoH   │ Mode 2: Public WSS L2   │ Mode 3: kali-net-relay Sidecar  │
+│ • Serverless GitHub Pages│ • wss://relay.widgetry  │ • Node.js (0-dep) & Rust daemon │
+│ • Real Cloudflare DoH DNS│ • Zero-install outbound │ • Real OS TCP / UDP / ICMP      │
+│ • BroadcastChannel L2 LAN│   Internet for Linux VM │ • Scan & hit real LAN / Docker  │
+│ • 10.13.37.0/24 Range    │                         │   / Internet / CTF targets!     │
+└──────────────────────────┴─────────────────────────┴─────────────────────────────────┘
 ```
 
 ---
 
-## Core Capabilities
+## What Runs for Real?
 
-### 1. Rust WebAssembly Linux Microkernel (`crates/kali-kernel`)
-- **POSIX Virtual Filesystem**: In-memory inode tree with permissions (`chmod`/`chown`), `kali` (`uid=1000`) & `root` (`uid=0`), dynamic `/proc` (`version`, `cpuinfo`, `meminfo`, `uptime`, `mounts`, `net/tcp`, `net/arp`, `net/dev`), `/dev` (`null`, `zero`, `urandom`), and automatic **IndexedDB snapshot persistence**.
-- **Shell & Coreutils**: Multi-session shell supporting pipes (`|`), redirections (`>`, `>>`, `<`), command chaining (`&&`, `||`, `;`), environment variables (`$VAR`, `export`), globbing (`*`), tab-completion, `.sh` script execution, and 45+ Linux coreutils (`ls`, `grep`, `find`, `sed`, `awk`, `xxd`, `strings`, `file`, `stat`, `md5sum`, `sha256sum`, `ps`, `top`, `kill`, `dmesg`, `sudo`, `apt`, `kalifetch`, etc.).
-- **Built-in Virtual Cyber Range (`10.13.37.0/24`) & Live Packet Capture**:
-  - Every network scan or exploit emits real structured Ethernet/IPv4/TCP/UDP/ARP/HTTP frames onto `eth0` (`10.13.37.2`), observable live in **`tcpdump`** and **`KaliShark` (Wireshark GUI)**.
-
-| Host IP | Hostname | OS / Role | Exposed Services & Vulnerabilities |
-| :--- | :--- | :--- | :--- |
-| `10.13.37.1` | `gw.corp.local` | OpenWRT 23.05 Gateway | `22/ssh`, `53/dns`, `80/luci`, `161/snmp` |
-| `10.13.37.10` | `web01.corp.local` | Debian 12 Web Portal | `80/nginx` (SQLi on `/products?id=1`, LFI on `/download?file=`, `/admin`, `/robots.txt`), `443/tls`, `8080/api` |
-| `10.13.37.20` | `db01.corp.local` | Ubuntu 24.04 DB Node | `22/ssh` (password spray/brute), `5432/postgresql`, `6379/redis` (unauthenticated) |
-| `10.13.37.30` | `dc01.corp.local` | Windows Server AD DC | `88/kerberos`, `135/msrpc`, `389/ldap`, `445/smb` (`MS17-010` check), `3389/rdp` |
-| `10.13.37.99` | `vault.ctf.local` | KaliVault CTF Daemon | `22/ssh`, `31337/vault` (unlocks root flag using reverse-engineered token from `vault_auth.elf`) |
-
-### 2. Binary Reverse Engineering, Crypto & WASI Engine (`crates/kali-sec-wasm` & `crates/wasi-bins`)
-- **Real ELF64 & WebAssembly Parser (`KaliRE`)**:
-  - Parses real GCC-compiled `x86_64` ELF64 binaries (`/opt/samples/vault_auth.elf`, `crackme_xor.elf`, `vuln_stack.elf`) and `.wasm` modules — or drag-and-drop **any ELF / Wasm binary from your host machine** straight onto the Kali desktop!
-  - Genuine **`checksec`** inspection (`PT_GNU_STACK` NX check, `ET_DYN` PIE check, `__stack_chk_fail` stack canary detection, `PT_GNU_RELRO` + `DT_BIND_NOW` Full/Partial RELRO, `.symtab` strip check).
-  - Table-driven **`x86_64` Disassembler** in Rust Wasm with RIP-relative `.rodata` string cross-reference annotations and symbol resolution.
-  - Per-section **Shannon Entropy** analysis, Strings extractor, and synchronized 16-byte Hex + ASCII inspector.
-- **Pure-Rust Wasm Cryptography & Hash Cracker (`KaliCrypt`)**:
-  - Native Wasm `MD5`, `SHA-1`, `SHA-256`, `SHA-512`, `NTLM` (MD4/UTF-16LE), `HMAC-SHA256`, `RC4`, Multi-byte & Single-byte `XOR` brute-forcer with plaintext scoring, and `JWT` decoder/HMAC verifier.
-- **WASI Preview 1 Userland (`wasm32-wasip1`)**:
-  - Real standalone `.wasm` executables compiled to `wasm32-wasip1` (`wasi-sysinfo.wasm`, `wasi-hash.wasm`, `wasi-xor.wasm`, `wasi-ctf.wasm`) mounted in `/usr/local/bin/` and executed via a browser `wasi_snapshot_preview1` syscall layer connected directly to the kernel VFS.
-
-### 3. Kali Linux Xfce 4 Dark Desktop UI
-- **Kali Whisker Application Menu** organized by standard Kali categories (`01 - Information Gathering` through `10 - System & Utilities`) with instant fuzzy search.
-- **Full Window Manager**: Multi-window z-stack, 8-way resize, left/right 50% edge-snapping, maximize, taskbar minimize, and **4 Virtual Workspaces**.
-- **Kali Undercover Mode (`kali-undercover`)**: One-command or top-bar disguise toggle switching the desktop to an innocuous office theme and back.
+| Subsystem | Execution Layer | Details |
+| :--- | :--- | :--- |
+| **Linux 6.8.12 Kernel (`x86 Linux 6.8 VM`)** | `v86.wasm` x86 CPU JIT | Genuine Ring-0 Linux 6.8.12 `i686` kernel booting `buildroot-bzimage68.bin` in ~3s with `ttyS0` PTY, VGA console, `virtio-net` (`eth0`), and `virtio-9p` (`/mnt`). |
+| **Native `i686` Linux ELF Tools** | Native `x86` instructions inside Linux 6.8 | Static musl `i686` ELF binaries (`crates/kali-x86-tools`) executing real Linux `AF_INET` socket & file syscalls: `nmap`, `curl`, `nc`, `gobuster`, `redis-cli`, `checksec`, `readelf`, `kalifetch`, plus `#![no_std]` `int 0x80` ELF32 challenges `crackme_x86.elf` & `vault_auth_x86.elf`. Drag any 32-bit `x86` ELF onto the desktop and execute `/mnt/desktop/<file>`! |
+| **3-Mode Real Networking** | Linux `eth0` L2 frames -> Router / Relay | **Mode 1 (Serverless)**: Real ARP/DHCP/TCP/UDP stack, real public DNS via Cloudflare DNS-over-HTTPS, multi-tab L2 Ethernet mesh, and `10.13.37.0/24` lab routing.<br>**Mode 2 (Public WSS)**: Zero-install L2 WebSocket bridge.<br>**Mode 3 (`kali-net-relay`)**: Real host OS TCP/UDP/ICMP sockets — genuine port scanning (`SYN+ACK` on open, `RST+ACK` on `ECONNREFUSED`), reverse/bind shells, LAN `192.168.x.x`, local Docker (`Vulhub`/`DVWA`), and remote CTF servers. |
+| **ELF32/ELF64 & Wasm Disassembler (`KaliRE`)** | `kali_sec_wasm.wasm` (Rust Wasm32) | Byte-accurate ELF32/ELF64/Wasm parser, `checksec` (`PT_GNU_STACK`, `ET_DYN`, `PT_GNU_RELRO`, `DT_BIND_NOW`, `__stack_chk_fail`), Shannon entropy, and table-driven **32-bit `x86` + 64-bit `x86_64`** disassembler with `.rodata` string cross-references. |
+| **Live L2 Packet Sniffer (`KaliShark`)** | `eth-dissector.ts` + `KaliShark` | Captures real raw Ethernet II / ARP / IPv4 / ICMP / DHCP / DNS / TCP / HTTP frames flowing across the Linux 6.8 `eth0` NIC in real time. |
+| **Wasm Crypto & WASI Userland** | `kali_sec_wasm.wasm` + `wasm32-wasip1` | Pure-Rust NIST/RFC-verified MD5, MD4/NTLM, SHA-1/256/512, HMAC-SHA256, RC4, XOR brute-forcer, Wasm dictionary/rule hash cracker, and standalone WASI Preview 1 binaries. |
 
 ---
 
-## End-to-End Cyber Range Walkthrough
+## Unlocking Unrestricted Real-World Networking (`kali-net-relay`)
 
-Try the full pentest & reverse-engineering kill chain right inside the browser:
+On **GitHub Pages** (`https://overkazaf.github.io/kali-wasm/`), **Mode 1 (`Wasm NAT`)** and **Mode 2 (`Public WSS`)** work out of the box with zero setup.
+
+To unlock **100% unrestricted TCP, UDP, and ICMP access** to real Internet hosts, remote CTF targets, your local `192.168.x.x` LAN, and local Docker containers (`127.0.0.1`), start the bundled **`kali-net-relay`** sidecar on your machine (zero external npm packages required):
 
 ```bash
-# 1. Discover hosts & services across the virtual subnet (watch live packets in KaliShark!)
-nmap -sV -A 10.13.37.0/24
+# Option A: Zero-dependency Node.js 20+ single-file daemon
+npm run relay
+# (or directly: node tools/kali-net-relay/kali-net-relay.mjs --port 8787)
 
-# 2. Enumerate web directories & exploit SQL injection on web01
-gobuster dir -u http://10.13.37.10
-sqlmap -u "http://10.13.37.10/products?id=1" --dump
+# Option B: Native high-performance Rust daemon
+npm run relay:rust
+```
 
-# 3. Crack dumped password hashes with Rust Wasm John / Hashcat (or KaliCrypt GUI)
-john --wordlist=/usr/share/wordlists/rockyou.txt /home/kali/loot/hashes.txt
+Then:
+- Either connect from **[https://overkazaf.github.io/kali-wasm/](https://overkazaf.github.io/kali-wasm/)** via **Network & Tunnel Hub → Mode 3 (`ws://127.0.0.1:8787/tunnel`)** (supported in Chromium browsers via Private Network Access headers),
+- Or open **`http://127.0.0.1:8787/`** directly (works in all browsers including Safari/Firefox when `dist/` is built).
 
-# 4. Inspect real x86_64 ELF64 binaries (or open KaliRE Binary Lab GUI)
-file /opt/samples/vault_auth.elf
-checksec /opt/samples/vault_auth.elf
-checksec /opt/samples/vuln_stack.elf
-strings /opt/samples/vault_auth.elf | grep KALI
+Inside **`x86 Linux 6.8 VM`** (or a **`+ x86 VM`** tab in `QTerminal`), run real native Linux commands against real targets:
 
-# 5. Submit the reverse-engineered token to the CTF Vault daemon
-echo KALI-VAULT-7F9A-2026 | nc 10.13.37.99 31337
+```bash
+# Real Linux 6.8 kernel & CPU info
+uname -a && cat /proc/cpuinfo
 
-# 6. Execute standalone WASI Preview 1 userland binaries against the Linux VFS
-wasi-sysinfo
-wasi-ctf
+# Execute native 32-bit x86 ELF binaries directly on the emulated CPU
+/mnt/samples/crackme_x86.elf 'FLAG{x86_n4t1v3_r1ng0_k3rn3l_2026}'
+checksec /mnt/samples/vault_auth_x86.elf
+
+# Real DNS resolution & real TCP port scanning / banner grabbing
+nslookup github.com
+nmap -sV -p 22,80,443,8787 127.0.0.1
+nmap -sV 10.13.37.10
+curl -i http://example.com/
 ```
 
 ---
 
 ## Building from Source
 
-### Prerequisites
-- **Node.js** 20+ and `npm`
-- **Rust** toolchain with WebAssembly targets:
-  ```bash
-  rustup target add wasm32-unknown-unknown wasm32-wasip1
-  ```
-- Optional: `gcc` (on Linux `x86_64`) to recompile ELF64 sample binaries in `public/samples/`
-
-### Build & Run
 ```bash
-# Install frontend dependencies
+# Install Rust targets (Wasm microkernel + WASI + native i686 static Linux ELF)
+rustup target add wasm32-unknown-unknown wasm32-wasip1 i686-unknown-linux-musl
+
+# Install frontend tooling & build everything
 npm install
-
-# Compile Rust Wasm kernel, Security Wasm engine, WASI binaries, and ELF samples
-npm run build:wasm
-
-# Start local Vite development server
-npm run dev
-
-# Build production static bundle into dist/
 npm run build
-```
 
-### Run Rust Kernel & Disassembler Tests
-```bash
-cargo test --manifest-path crates/kali-kernel/Cargo.toml
-cargo test --manifest-path crates/kali-sec-wasm/Cargo.toml
+# Run local dev server
+npm run dev
 ```
 
 ---

@@ -41,6 +41,7 @@ const IDB_STORE_NAME = 'vfs';
 const IDB_SNAPSHOT_KEY = 'snapshot-v1';
 
 const ELF_SAMPLES = ['vault_auth.elf', 'crackme_xor.elf', 'vuln_stack.elf'] as const;
+const X86_ELF_SAMPLES = ['crackme_x86.elf', 'vault_auth_x86.elf'] as const;
 const WASI_BINARIES = [
   'wasi-sysinfo.wasm',
   'wasi-hash.wasm',
@@ -206,6 +207,8 @@ export class KernelClient implements KernelClientInterface {
   private packetListeners = new Set<(packets: NetPacket[]) => void>();
   private vfsListeners = new Set<(path: string) => void>();
   private saveDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+  private externalPackets: NetPacket[] = [];
+  private nextExternalPacketId = 100000;
 
   constructor(exports: KaliKernelWasmExports) {
     this.exports = exports;
@@ -242,6 +245,15 @@ export class KernelClient implements KernelClientInterface {
       ...ELF_SAMPLES.map(async (name) => {
         const bytes = await fetchBinaryWithMagic(
           [`./samples/${name}`, `/samples/${name}`],
+          isElfMagic
+        );
+        if (bytes) {
+          this.rawWriteBytes(`/opt/samples/${name}`, bytes, 0o755);
+        }
+      }),
+      ...X86_ELF_SAMPLES.map(async (name) => {
+        const bytes = await fetchBinaryWithMagic(
+          [`./vm/bin/${name}`, `/vm/bin/${name}`],
           isElfMagic
         );
         if (bytes) {
@@ -629,6 +641,7 @@ export class KernelClient implements KernelClientInterface {
     if (env.ok && env.data) {
       return {
         ...env.data,
+        packetCount: (env.data.packetCount || 0) + this.externalPackets.length,
         wasmMemoryBytes,
         wasmPages,
       };
@@ -642,7 +655,7 @@ export class KernelClient implements KernelClientInterface {
       vfsTotalNodes: 0,
       vfsUsedBytes: 0,
       processCount: 0,
-      packetCount: 0,
+      packetCount: this.externalPackets.length,
       currentUser: 'kali',
       currentUid: 1000,
       cwd: '/home/kali',
@@ -654,10 +667,30 @@ export class KernelClient implements KernelClientInterface {
       op: 'getPackets',
       sinceId,
     });
-    return env.ok && Array.isArray(env.data) ? env.data : [];
+    const base = env.ok && Array.isArray(env.data) ? env.data : [];
+    const ext =
+      typeof sinceId === 'number'
+        ? this.externalPackets.filter((p) => p.id > sinceId)
+        : this.externalPackets;
+    if (ext.length === 0) return base;
+    return [...base, ...ext].sort((a, b) => a.timestamp - b.timestamp || a.id - b.id);
+  }
+
+  injectPacket(pkt: Omit<NetPacket, 'id'>): NetPacket {
+    const full: NetPacket = {
+      ...pkt,
+      id: ++this.nextExternalPacketId,
+    };
+    this.externalPackets.push(full);
+    if (this.externalPackets.length > 512) {
+      this.externalPackets.splice(0, this.externalPackets.length - 512);
+    }
+    this.notifyPacketsChanged();
+    return full;
   }
 
   clearPackets(): void {
+    this.externalPackets = [];
     this.rpcCall<boolean>({ op: 'clearPackets' });
     this.notifyPacketsChanged();
   }

@@ -1,0 +1,15 @@
+[package]
+name = "kali-net-relay"
+version = "1.0.0"
+edition = "2021"
+description = "Cross-platform multiplexed WebSocket L3/L4 TCP/UDP/ICMP network tunnel daemon for KaliWasm OS"
+license = "MIT"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[dependencies]

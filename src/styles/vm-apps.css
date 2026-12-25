@@ -1,0 +1,816 @@
+/* ==========================================================================
+   KaliWasm OS — Hardware x86 Linux 6.8 VM, Network Tunnel Hub & PTY CSS
+   Strictly matches Kali Dark GTK / Xfce4 tokens — Zero purple/violet hues
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Interactive VT100 / ANSI Serial PTY Console (ttyS0)
+   -------------------------------------------------------------------------- */
+.vm-pty-root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: #070b12;
+  color: var(--kali-text-primary);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.46;
+  overflow: hidden;
+  cursor: text;
+}
+
+.vm-pty-root.is-focused {
+  box-shadow: inset 0 0 0 1px rgba(24, 196, 230, 0.24);
+}
+
+.vm-pty-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: auto;
+  padding: 10px 12px 18px;
+  user-select: text;
+}
+
+.vm-pty-lines {
+  display: flex;
+  flex-direction: column;
+  min-width: 100%;
+}
+
+.vm-pty-line {
+  min-height: 18.25px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.vm-pty-cursor {
+  display: inline-block;
+  min-width: 0.6em;
+  border-radius: 1px;
+  border: 1px solid var(--kali-cyan);
+  color: var(--kali-text-primary);
+  background: transparent;
+}
+
+.vm-pty-root.is-focused .vm-pty-cursor {
+  background: var(--kali-cyan);
+  color: #05080d;
+  font-weight: 700;
+  animation: vmPtyCursorBlink 1.1s steps(2, start) infinite;
+}
+
+@keyframes vmPtyCursorBlink {
+  0%,
+  55% {
+    background: var(--kali-cyan);
+    color: #05080d;
+  }
+  56%,
+  100% {
+    background: rgba(24, 196, 230, 0.18);
+    color: var(--kali-text-primary);
+  }
+}
+
+.vm-pty-hidden-input {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  opacity: 0;
+  resize: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ansi-inverse {
+  background-color: #d5e0f0;
+  color: #080b11;
+}
+
+/* --------------------------------------------------------------------------
+   2. Hardware x86 Linux 6.8 Virtual Machine Workbench (linux-vm)
+   -------------------------------------------------------------------------- */
+.lvm-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--kali-bg-window);
+  color: var(--kali-text-primary);
+  overflow: hidden;
+}
+
+.lvm-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--kali-bg-surface);
+  border-bottom: 1px solid var(--kali-border-subtle);
+  flex-shrink: 0;
+}
+
+.lvm-status-cluster,
+.lvm-controls-cluster {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lvm-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid var(--kali-border-default);
+  background: var(--kali-bg-abyss);
+  color: var(--kali-text-secondary);
+  white-space: nowrap;
+}
+
+.lvm-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--kali-text-muted);
+  flex-shrink: 0;
+}
+
+.lvm-status-pill.is-stopped {
+  border-color: var(--kali-border-default);
+  color: var(--kali-text-secondary);
+}
+
+.lvm-status-pill.is-booting {
+  background: var(--kali-amber-dim);
+  border-color: rgba(245, 166, 35, 0.45);
+  color: #ffc45e;
+}
+
+.lvm-status-pill.is-booting .lvm-status-dot {
+  background: var(--kali-amber);
+  box-shadow: 0 0 8px rgba(245, 166, 35, 0.8);
+  animation: lvmPulse 900ms ease-in-out infinite;
+}
+
+.lvm-status-pill.is-running {
+  background: var(--kali-green-dim);
+  border-color: rgba(46, 194, 126, 0.45);
+  color: #54e8a4;
+}
+
+.lvm-status-pill.is-running .lvm-status-dot {
+  background: var(--kali-green);
+  box-shadow: 0 0 8px rgba(46, 194, 126, 0.8);
+}
+
+.lvm-status-pill.is-error {
+  background: var(--kali-red-dim);
+  border-color: rgba(224, 79, 95, 0.5);
+  color: #ff808e;
+}
+
+.lvm-status-pill.is-error .lvm-status-dot {
+  background: var(--kali-red);
+}
+
+@keyframes lvmPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.84);
+  }
+}
+
+.lvm-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+}
+
+.lvm-btn-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+.lvm-net-badge-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(24, 196, 230, 0.36);
+  background: var(--kali-cyan-dim);
+  color: var(--kali-cyan);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+  white-space: nowrap;
+}
+
+.lvm-net-badge-btn:hover {
+  background: rgba(24, 196, 230, 0.24);
+  border-color: var(--kali-cyan);
+  color: #9bf0ff;
+}
+
+.lvm-net-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--kali-green);
+  box-shadow: 0 0 5px rgba(46, 194, 126, 0.7);
+}
+
+.lvm-net-badge-dot.is-offline {
+  background: var(--kali-amber);
+  box-shadow: none;
+}
+
+/* View Switcher Bar */
+.lvm-viewbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px;
+  background: var(--kali-bg-titlebar);
+  border-bottom: 1px solid var(--kali-border-subtle);
+  flex-shrink: 0;
+}
+
+.lvm-view-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.lvm-view-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--kali-text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.lvm-view-tab:hover {
+  color: var(--kali-text-primary);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.lvm-view-tab.is-active {
+  color: var(--kali-cyan);
+  border-bottom-color: var(--kali-cyan);
+  background: rgba(24, 196, 230, 0.08);
+}
+
+.lvm-view-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--kali-text-muted);
+}
+
+/* Quick Native Execution Strip */
+.lvm-quickstrip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: rgba(16, 22, 34, 0.92);
+  border-bottom: 1px solid var(--kali-border-subtle);
+  overflow-x: auto;
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+
+.lvm-quickstrip::-webkit-scrollbar {
+  display: none;
+}
+
+.lvm-quick-label {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--kali-cyan);
+  flex-shrink: 0;
+}
+
+.lvm-quick-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 11px;
+  border: 1px solid rgba(43, 125, 233, 0.32);
+  background: rgba(43, 125, 233, 0.11);
+  color: #93c4ff;
+  font-family: var(--font-mono);
+  font-size: 10.8px;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
+}
+
+.lvm-quick-pill:hover {
+  background: rgba(24, 196, 230, 0.2);
+  border-color: var(--kali-cyan);
+  color: #ffffff;
+}
+
+/* Main Console / VGA Workspace */
+.lvm-workspace {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #05080d;
+}
+
+.lvm-pane {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lvm-pane[hidden] {
+  display: none !important;
+}
+
+/* VGA Framebuffer Screen Pane */
+.lvm-vga-pane {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: radial-gradient(circle at 50% 45%, #0c1422 0%, #05080d 80%);
+  overflow: auto;
+}
+
+.lvm-vga-bezel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 640px;
+  min-height: 380px;
+  max-width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(43, 125, 233, 0.36);
+  background: #020408;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(24, 196, 230, 0.08);
+}
+
+.lvm-vga-screen {
+  color: #d8e4f5;
+  font-family: var(--font-mono);
+  background: #000000;
+  outline: none;
+}
+
+.lvm-vga-screen canvas {
+  image-rendering: pixelated;
+  max-width: 100%;
+  height: auto;
+}
+
+.lvm-vga-caption {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--kali-text-muted);
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   3. Network & Tunnel Hub (net-hub)
+   -------------------------------------------------------------------------- */
+.nh-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--kali-bg-window);
+  color: var(--kali-text-primary);
+  overflow: hidden;
+}
+
+.nh-telemetry {
+  padding: 10px 14px;
+  background: var(--kali-bg-surface);
+  border-bottom: 1px solid var(--kali-border-default);
+  flex-shrink: 0;
+}
+
+.nh-telemetry-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.nh-telemetry-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.nh-telemetry-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nh-conn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid rgba(46, 194, 126, 0.4);
+  background: var(--kali-green-dim);
+  color: #52e5a0;
+}
+
+.nh-conn-pill.is-disconnected {
+  border-color: rgba(245, 166, 35, 0.42);
+  background: var(--kali-amber-dim);
+  color: #ffc259;
+}
+
+.nh-conn-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.nh-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 6px;
+}
+
+.nh-metric-box {
+  padding: 5px 8px;
+  border-radius: var(--radius-xs);
+  background: var(--kali-bg-abyss);
+  border: 1px solid var(--kali-border-subtle);
+}
+
+.nh-metric-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--kali-text-muted);
+}
+
+.nh-metric-value {
+  margin-top: 1px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--kali-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nh-error-banner {
+  margin-top: 8px;
+  padding: 5px 9px;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(224, 79, 95, 0.42);
+  background: var(--kali-red-dim);
+  color: #ff8693;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.nh-error-banner[hidden] {
+  display: none !important;
+}
+
+/* Mode Cards Scroll Area */
+.nh-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nh-mode-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--kali-border-default);
+  background: var(--kali-bg-surface);
+  transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+}
+
+.nh-mode-card:hover {
+  border-color: rgba(71, 148, 255, 0.36);
+}
+
+.nh-mode-card.is-active {
+  border-color: var(--kali-cyan);
+  background: linear-gradient(180deg, rgba(24, 196, 230, 0.07) 0%, rgba(18, 24, 36, 0.96) 100%);
+  box-shadow: 0 0 0 1px rgba(24, 196, 230, 0.22), 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+
+.nh-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.nh-card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--kali-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nh-card-desc {
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--kali-text-secondary);
+}
+
+.nh-card-desc strong {
+  color: var(--kali-text-primary);
+}
+
+.nh-card-desc code {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--kali-bg-abyss);
+  border: 1px solid var(--kali-border-subtle);
+  color: var(--kali-cyan);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.nh-controls-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nh-url-input {
+  flex: 1;
+  min-width: 220px;
+  height: 28px;
+}
+
+.nh-probe-result {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: var(--kali-bg-abyss);
+  border: 1px solid var(--kali-border-subtle);
+  color: var(--kali-text-secondary);
+}
+
+.nh-probe-result.is-ok {
+  background: var(--kali-green-dim);
+  border-color: rgba(46, 194, 126, 0.4);
+  color: #52e5a0;
+}
+
+.nh-probe-result.is-fail {
+  background: var(--kali-red-dim);
+  border-color: rgba(224, 79, 95, 0.4);
+  color: #ff808e;
+}
+
+.nh-probe-result[hidden] {
+  display: none !important;
+}
+
+/* Quick-Start Sidecar Command Box */
+.nh-quickstart {
+  margin-top: 2px;
+  padding: 9px 11px;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(43, 125, 233, 0.28);
+  background: rgba(8, 11, 17, 0.82);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.nh-quickstart-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #7ab5ff;
+}
+
+.nh-cmd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: var(--radius-xs);
+  background: var(--kali-bg-surface);
+  border: 1px solid var(--kali-border-subtle);
+}
+
+.nh-cmd-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  gap: 1px;
+}
+
+.nh-cmd-tag {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--kali-text-muted);
+}
+
+.nh-cmd-text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--kali-cyan);
+  overflow-x: auto;
+  white-space: nowrap;
+  user-select: text;
+}
+
+.nh-quickstart-note {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--kali-text-secondary);
+}
+
+.nh-quickstart-note code {
+  color: #54e8a4;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+/* --------------------------------------------------------------------------
+   4. Top Panel eth0 Network Popover & QTerminal Embedded VM Tab
+   -------------------------------------------------------------------------- */
+#kali-net-popover {
+  right: 155px;
+  width: 332px;
+  padding: 12px 14px;
+}
+
+.kali-net-popover-actions {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.qt-icon-btn-vm {
+  border-color: rgba(24, 196, 230, 0.42);
+  background: rgba(24, 196, 230, 0.12);
+  color: var(--kali-cyan);
+}
+
+.qt-icon-btn-vm:hover {
+  background: rgba(24, 196, 230, 0.24);
+  border-color: var(--kali-cyan);
+  color: #ffffff;
+}
+
+.qt-tab.is-vm {
+  border-color: rgba(24, 196, 230, 0.28);
+  color: #7ee8ff;
+}
+
+.qt-tab.is-vm.is-active {
+  background: #070b12;
+  border-color: rgba(24, 196, 230, 0.55);
+  color: var(--kali-cyan);
+}
+
+.qt-tab-vm-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--kali-text-muted);
+  flex-shrink: 0;
+}
+
+.qt-tab-vm-dot.is-running {
+  background: var(--kali-green);
+  box-shadow: 0 0 6px rgba(46, 194, 126, 0.85);
+}
+
+.qt-tab-vm-dot.is-booting {
+  background: var(--kali-amber);
+}
+
+.qt-viewport[hidden],
+.qt-vm-pane[hidden] {
+  display: none !important;
+}
+
+.qt-vm-pane {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #070b12;
+}
+
+.qt-vm-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 10px;
+  background: rgba(12, 17, 26, 0.95);
+  border-bottom: 1px solid var(--kali-border-subtle);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--kali-text-secondary);
+  flex-shrink: 0;
+}
+
+.qt-vm-subbar-left,
+.qt-vm-subbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

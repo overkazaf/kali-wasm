@@ -48,6 +48,7 @@ export type PacketProtocol =
   | 'UDP'
   | 'DNS'
   | 'HTTP'
+  | 'DHCP'
   | 'SSH'
   | 'SMB'
   | 'REDIS'
@@ -77,7 +78,9 @@ export type AppId =
   | 'kali-shark'
   | 'zenmap'
   | 'web-proxy'
-  | 'cyber-crypt';
+  | 'cyber-crypt'
+  | 'linux-vm'
+  | 'net-hub';
 
 export type DesktopActionEvent =
   | { type: 'clear' }
@@ -192,6 +195,7 @@ export interface KernelClientInterface {
   getDmesg(): string[];
   getStats(): KernelStats;
   getPackets(sinceId?: number): NetPacket[];
+  injectPacket(pkt: Omit<NetPacket, 'id'>): NetPacket;
   clearPackets(): void;
   onPacketsChanged(listener: (packets: NetPacket[]) => void): () => void;
   onVfsChanged(listener: (path: string) => void): () => void;
@@ -385,9 +389,52 @@ export interface AppDefinition {
   mount: (ctx: AppLaunchContext) => AppInstanceHandle | void | Promise<AppInstanceHandle | void>;
 }
 
+export type NetBackendMode = 'wasm-nat' | 'public-wss' | 'local-relay';
+
+export interface NetRouterStatus {
+  mode: NetBackendMode;
+  connected: boolean;
+  relayUrl: string;
+  vmIp: string;
+  gatewayIp: string;
+  dnsIp: string;
+  macAddress: string;
+  txFrames: number;
+  rxFrames: number;
+  txBytes: number;
+  rxBytes: number;
+  activeTcpFlows: number;
+  broadcastPeers: number;
+  relayEngine?: string;
+  lastError?: string;
+}
+
+export type HardwareVmState = 'stopped' | 'booting' | 'running' | 'error';
+
+export interface HardwareVmClientInterface {
+  readonly state: HardwareVmState;
+  readonly bootLog: string;
+  boot(): Promise<void>;
+  stop(): Promise<void>;
+  reboot(): Promise<void>;
+  sendSerial(data: string): void;
+  execCommand(cmd: string, timeoutMs?: number): Promise<string>;
+  onSerialOutput(listener: (chunk: string) => void): () => void;
+  onStateChange(listener: (state: HardwareVmState) => void): () => void;
+  syncFileToVm(relPath: string, data: Uint8Array): Promise<void>;
+  syncDesktopToVm(): Promise<number>;
+  readFileFromVm(relPath: string): Promise<Uint8Array | null>;
+  attachScreenContainer(el: HTMLElement | null): void;
+  getNetStatus(): NetRouterStatus;
+  setNetMode(mode: NetBackendMode, customRelayUrl?: string): Promise<NetRouterStatus>;
+  testRelayHealth(relayWsUrl: string): Promise<{ ok: boolean; engine?: string; latencyMs: number; error?: string }>;
+  onNetStatusChange(listener: (status: NetRouterStatus) => void): () => void;
+}
+
 export interface KaliOSContext {
   kernel: KernelClientInterface;
   sec: SecWasmClientInterface;
+  hwVm: HardwareVmClientInterface;
   openApp: (appId: AppId, args?: Record<string, unknown>) => string;
   openFileInApp: (filePath: string) => void;
   runInTerminal: (command: string) => void;
@@ -395,3 +442,4 @@ export interface KaliOSContext {
   toggleUndercover: () => void;
   isUndercover: () => boolean;
 }
+

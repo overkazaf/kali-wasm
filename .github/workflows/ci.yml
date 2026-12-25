@@ -12,10 +12,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Rust & Wasm Targets
+      - name: Install Rust & Wasm/x86 Targets
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: wasm32-unknown-unknown,wasm32-wasip1
+          targets: wasm32-unknown-unknown,wasm32-wasip1,i686-unknown-linux-musl
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -23,10 +23,11 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Run Rust Kernel & Disassembler Unit Tests
+      - name: Run Rust Kernel, Disassembler & Relay Tests
         run: |
           cargo test --manifest-path crates/kali-kernel/Cargo.toml
           cargo test --manifest-path crates/kali-sec-wasm/Cargo.toml
+          cargo check --manifest-path tools/kali-net-relay/Cargo.toml
 
       - name: Install Dependencies & Build KaliWasm OS Bundle
         run: |

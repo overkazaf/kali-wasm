@@ -3,11 +3,14 @@ import type {
   AppDefinition,
   AppInstanceHandle,
   AppLaunchContext,
+  HardwareVmState,
   ShellExecResult,
 } from '../../types/os';
+import { NATIVE_X86_QUICK_COMMANDS, SerialPtyTerminal } from '../vm/linux-vm-app';
 
 interface TerminalTabState {
   id: string;
+  kind: 'wasm-shell' | 'hw-vm';
   sessionId: string;
   user: string;
   uid: number;
@@ -19,6 +22,7 @@ interface TerminalTabState {
   draftInput: string;
   busy: boolean;
   queue: string[];
+  pty?: SerialPtyTerminal;
 }
 
 const QUICK_COMMANDS: Array<{ label: string; cmd: string }> = [
@@ -331,13 +335,15 @@ export const qterminalApp: AppDefinition = {
     let quickBarVisible = true;
     const tabs: TerminalTabState[] = [];
     let activeTabId = '';
+    const queuedVmCommands: string[] = [];
 
     container.innerHTML = `
       <div class="qt-root">
         <div class="qt-tabbar">
           <div class="qt-tabs-list" data-role="tabs-list" role="tablist"></div>
           <div class="qt-tabbar-actions">
-            <button type="button" class="qt-icon-btn" data-action="new-tab" title="Open New Shell Tab">+ Tab</button>
+            <button type="button" class="qt-icon-btn" data-action="new-tab" title="Open New Wasm Shell Tab">+ Tab</button>
+            <button type="button" class="qt-icon-btn qt-icon-btn-vm" data-action="new-vm-tab" title="Open Embedded [x86 Linux 6.8] Hardware PTY Tab (ttyS0)">+ x86 VM</button>
             <button type="button" class="qt-icon-btn" data-action="toggle-quickbar" title="Toggle Quick Cyber Range Commands">Snippets</button>
             <button type="button" class="qt-icon-btn" data-action="clear-term" title="Clear Terminal (Ctrl+L)">Clear</button>
           </div>
@@ -363,39 +369,112 @@ export const qterminalApp: AppDefinition = {
           </div>
           <div class="qt-completions" data-role="completions" hidden></div>
         </div>
+        <div class="qt-vm-pane" data-role="vm-pane" hidden>
+          <div class="qt-vm-subbar">
+            <div class="qt-vm-subbar-left">
+              <span class="kali-badge kali-badge-cyan" data-role="qt-vm-badge">STOPPED</span>
+              <span>Linux 6.8.12 i686 • ttyS0 • 9P /mnt</span>
+            </div>
+            <div class="qt-vm-subbar-right">
+              <button type="button" class="qt-icon-btn" data-action="qt-vm-sync" title="Sync /home/kali/Desktop to /mnt/desktop">Sync /mnt</button>
+              <button type="button" class="qt-icon-btn" data-action="qt-vm-open-full" title="Open Dedicated x86 Linux 6.8 VM Workbench">VM Window</button>
+            </div>
+          </div>
+          <div class="lvm-pane" data-role="qt-vm-pty-host"></div>
+        </div>
       </div>
     `;
 
     const tabsListEl = container.querySelector<HTMLElement>('[data-role="tabs-list"]')!;
     const quickBarEl = container.querySelector<HTMLElement>('[data-role="quickbar"]')!;
     const viewportEl = container.querySelector<HTMLElement>('[data-role="viewport"]')!;
+    const vmPaneEl = container.querySelector<HTMLElement>('[data-role="vm-pane"]')!;
+    const vmBadgeEl = container.querySelector<HTMLElement>('[data-role="qt-vm-badge"]')!;
+    const vmPtyHostEl = container.querySelector<HTMLElement>('[data-role="qt-vm-pty-host"]')!;
     const historyEl = container.querySelector<HTMLElement>('[data-role="history"]')!;
     const promptLine1El = container.querySelector<HTMLElement>('[data-role="prompt-line1"]')!;
     const promptPrefixEl = container.querySelector<HTMLElement>('[data-role="prompt-line2-prefix"]')!;
     const inputEl = container.querySelector<HTMLInputElement>('[data-role="cmd-input"]')!;
     const completionsEl = container.querySelector<HTMLElement>('[data-role="completions"]')!;
 
-    // Populate Quick-Command Pills
-    const quickLabel = document.createElement('span');
-    quickLabel.className = 'qt-quick-label';
-    quickLabel.textContent = 'Quick:';
-    quickBarEl.appendChild(quickLabel);
-
-    for (const qc of QUICK_COMMANDS) {
-      const pill = document.createElement('button');
-      pill.type = 'button';
-      pill.className = 'qt-quick-pill';
-      pill.dataset.quickCmd = qc.cmd;
-      pill.title = qc.cmd;
-      pill.textContent = qc.label;
-      pill.addEventListener('click', () => {
-        runCommandInActiveTab(qc.cmd);
-      });
-      quickBarEl.appendChild(pill);
-    }
-
     const getActiveTab = (): TerminalTabState => {
       return tabs.find((t) => t.id === activeTabId) || tabs[0];
+    };
+
+    const focusActiveInput = () => {
+      const tab = getActiveTab();
+      if (!tab) return;
+      if (tab.kind === 'hw-vm') {
+        tab.pty?.focus();
+      } else {
+        inputEl.focus();
+      }
+    };
+
+    const sendVmQuickCommand = async (cmd: string) => {
+      const tab = getActiveTab();
+      tab?.pty?.focus();
+      if (os.hwVm.state === 'running') {
+        os.hwVm.sendSerial(`${cmd}\r`);
+      } else {
+        queuedVmCommands.push(cmd);
+        if (os.hwVm.state === 'stopped' || os.hwVm.state === 'error') {
+          await os.hwVm.boot();
+        }
+      }
+    };
+
+    const renderQuickBar = () => {
+      quickBarEl.innerHTML = '';
+      const active = getActiveTab();
+      const isVm = active?.kind === 'hw-vm';
+
+      const quickLabel = document.createElement('span');
+      quickLabel.className = 'qt-quick-label';
+      quickLabel.textContent = isVm ? 'x86 Exec:' : 'Quick:';
+      quickBarEl.appendChild(quickLabel);
+
+      const items = isVm ? NATIVE_X86_QUICK_COMMANDS : QUICK_COMMANDS;
+      for (const qc of items) {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'qt-quick-pill';
+        pill.dataset.quickCmd = qc.cmd;
+        pill.title = qc.cmd;
+        pill.textContent = isVm ? qc.cmd : qc.label;
+        pill.addEventListener('click', () => {
+          if (isVm) {
+            void sendVmQuickCommand(qc.cmd);
+          } else {
+            runCommandInActiveTab(qc.cmd);
+          }
+        });
+        quickBarEl.appendChild(pill);
+      }
+    };
+
+    const updateVmSubbarState = (st: HardwareVmState) => {
+      vmBadgeEl.textContent =
+        st === 'running'
+          ? 'RUNNING (v86 JIT)'
+          : st === 'booting'
+            ? 'BOOTING Linux 6.8...'
+            : st.toUpperCase();
+      vmBadgeEl.className =
+        st === 'running'
+          ? 'kali-badge kali-badge-green'
+          : st === 'booting'
+            ? 'kali-badge kali-badge-amber'
+            : st === 'error'
+              ? 'kali-badge kali-badge-red'
+              : 'kali-badge kali-badge-cyan';
+
+      if (st === 'running' && queuedVmCommands.length > 0) {
+        const pending = queuedVmCommands.splice(0);
+        for (const cmd of pending) {
+          os.hwVm.sendSerial(`${cmd}\r`);
+        }
+      }
     };
 
     const syncPromptInfo = (tab: TerminalTabState) => {
@@ -417,22 +496,41 @@ export const qterminalApp: AppDefinition = {
     const renderTabsBar = () => {
       tabsListEl.innerHTML = '';
       const active = getActiveTab();
+      const vmState = os.hwVm.state;
 
       for (const tab of tabs) {
         const tabBtn = document.createElement('div');
         tabBtn.className = 'qt-tab';
         if (tab.id === activeTabId) tabBtn.classList.add('is-active');
-        if (tab.uid === 0) tabBtn.classList.add('is-root');
+        if (tab.kind === 'hw-vm') {
+          tabBtn.classList.add('is-vm');
+        } else if (tab.uid === 0) {
+          tabBtn.classList.add('is-root');
+        }
         tabBtn.setAttribute('role', 'tab');
         tabBtn.dataset.tabId = tab.id;
 
-        const shortCwd = formatDisplayCwd(tab.cwd, tab.uid);
-        const label = `${tab.user}@${tab.hostname}: ${shortCwd}`;
-        tabBtn.innerHTML = `
-          <span class="qt-tab-title"></span>
-          <button type="button" class="qt-tab-close" aria-label="Close tab" title="Close Tab">×</button>
-        `;
-        tabBtn.querySelector<HTMLElement>('.qt-tab-title')!.textContent = label;
+        if (tab.kind === 'hw-vm') {
+          const dotCls =
+            vmState === 'running'
+              ? 'qt-tab-vm-dot is-running'
+              : vmState === 'booting'
+                ? 'qt-tab-vm-dot is-booting'
+                : 'qt-tab-vm-dot';
+          tabBtn.innerHTML = `
+            <span class="${dotCls}"></span>
+            <span class="qt-tab-title">[x86 Linux 6.8]</span>
+            <button type="button" class="qt-tab-close" aria-label="Close tab" title="Close Tab">×</button>
+          `;
+        } else {
+          const shortCwd = formatDisplayCwd(tab.cwd, tab.uid);
+          const label = `${tab.user}@${tab.hostname}: ${shortCwd}`;
+          tabBtn.innerHTML = `
+            <span class="qt-tab-title"></span>
+            <button type="button" class="qt-tab-close" aria-label="Close tab" title="Close Tab">×</button>
+          `;
+          tabBtn.querySelector<HTMLElement>('.qt-tab-title')!.textContent = label;
+        }
 
         tabBtn.addEventListener('click', (e) => {
           if ((e.target as HTMLElement).closest('.qt-tab-close')) return;
@@ -448,8 +546,12 @@ export const qterminalApp: AppDefinition = {
       }
 
       if (active) {
-        const displayCwd = formatDisplayCwd(active.cwd, active.uid);
-        setTitle(`QTerminal — ${active.user}㉿${active.hostname}: ${displayCwd}`);
+        if (active.kind === 'hw-vm') {
+          setTitle(`QTerminal — [x86 Linux 6.8] ttyS0 (${vmState.toUpperCase()})`);
+        } else {
+          const displayCwd = formatDisplayCwd(active.cwd, active.uid);
+          setTitle(`QTerminal — ${active.user}㉿${active.hostname}: ${displayCwd}`);
+        }
       }
     };
 
@@ -457,6 +559,18 @@ export const qterminalApp: AppDefinition = {
       const tab = getActiveTab();
       if (!tab) return;
 
+      renderQuickBar();
+
+      if (tab.kind === 'hw-vm') {
+        viewportEl.hidden = true;
+        vmPaneEl.hidden = false;
+        updateVmSubbarState(os.hwVm.state);
+        renderTabsBar();
+        return;
+      }
+
+      vmPaneEl.hidden = true;
+      viewportEl.hidden = false;
       historyEl.innerHTML = tab.historyHtml.join('');
       promptLine1El.innerHTML = buildKaliPromptTopHtml(tab.user, tab.uid, tab.hostname, tab.cwd);
       promptPrefixEl.innerHTML = buildKaliPromptBottomPrefixHtml(tab.uid);
@@ -471,6 +585,7 @@ export const qterminalApp: AppDefinition = {
       const sessionId = `qterm-${windowId}-s${num}-${Date.now().toString(36)}`;
       const tab: TerminalTabState = {
         id: `tab-${num}`,
+        kind: 'wasm-shell',
         sessionId,
         user: 'kali',
         uid: 1000,
@@ -496,34 +611,94 @@ export const qterminalApp: AppDefinition = {
       return tab;
     };
 
+    const createOrFocusVmTab = (): TerminalTabState => {
+      const existing = tabs.find((t) => t.kind === 'hw-vm');
+      if (existing) {
+        switchTab(existing.id);
+        if (os.hwVm.state === 'stopped' || os.hwVm.state === 'error') {
+          void os.hwVm.boot().catch((err) => {
+            os.notify('x86 Kernel Boot Error', String(err), 'error');
+          });
+        }
+        return existing;
+      }
+
+      const current = getActiveTab();
+      if (current && current.kind === 'wasm-shell') {
+        current.draftInput = inputEl.value;
+      }
+
+      const num = tabSeq++;
+      vmPtyHostEl.innerHTML = '';
+      const pty = new SerialPtyTerminal(vmPtyHostEl, os.hwVm);
+      const tab: TerminalTabState = {
+        id: `tab-vm-${num}`,
+        kind: 'hw-vm',
+        sessionId: `qterm-hwvm-${windowId}`,
+        user: 'root',
+        uid: 0,
+        hostname: 'kali-x86',
+        cwd: '/root',
+        historyHtml: [],
+        cmdHistory: [],
+        historyIndex: -1,
+        draftInput: '',
+        busy: false,
+        queue: [],
+        pty,
+      };
+      tabs.push(tab);
+      activeTabId = tab.id;
+      renderActiveTerminal();
+      pty.focus();
+
+      if (os.hwVm.state === 'stopped' || os.hwVm.state === 'error') {
+        void os.hwVm.boot().catch((err) => {
+          os.notify('x86 Kernel Boot Error', String(err), 'error');
+        });
+      }
+
+      return tab;
+    };
+
     const switchTab = (tabId: string) => {
       const current = getActiveTab();
-      if (current) {
+      if (current && current.kind === 'wasm-shell') {
         current.draftInput = inputEl.value;
       }
       const next = tabs.find((t) => t.id === tabId);
       if (!next) return;
       activeTabId = next.id;
-      inputEl.value = next.draftInput;
+      if (next.kind === 'wasm-shell') {
+        inputEl.value = next.draftInput;
+      }
       renderActiveTerminal();
-      inputEl.focus();
+      focusActiveInput();
     };
 
     const closeTab = (tabId: string) => {
       if (tabs.length <= 1) {
+        const last = tabs[0];
+        last?.pty?.destroy();
         close();
         return;
       }
       const idx = tabs.findIndex((t) => t.id === tabId);
       if (idx === -1) return;
-      tabs.splice(idx, 1);
+      const [removed] = tabs.splice(idx, 1);
+      if (removed.kind === 'hw-vm') {
+        removed.pty?.destroy();
+        vmPtyHostEl.innerHTML = '';
+      }
       if (activeTabId === tabId) {
         const nextTab = tabs[Math.max(0, idx - 1)];
         activeTabId = nextTab.id;
-        inputEl.value = nextTab.draftInput;
+        if (nextTab.kind === 'wasm-shell') {
+          inputEl.value = nextTab.draftInput;
+        }
       }
       renderActiveTerminal();
-      inputEl.focus();
+      focusActiveInput();
     };
 
     const appendEntryToTab = (tab: TerminalTabState, htmlBlock: string) => {
@@ -794,9 +969,12 @@ export const qterminalApp: AppDefinition = {
       }
     });
 
-    // Tabbar buttons
+    // Tabbar & VM subbar buttons
     container.querySelector<HTMLButtonElement>('[data-action="new-tab"]')!.addEventListener('click', () => {
       createTab(true);
+    });
+    container.querySelector<HTMLButtonElement>('[data-action="new-vm-tab"]')!.addEventListener('click', () => {
+      createOrFocusVmTab();
     });
     container
       .querySelector<HTMLButtonElement>('[data-action="toggle-quickbar"]')!
@@ -806,12 +984,40 @@ export const qterminalApp: AppDefinition = {
       });
     container.querySelector<HTMLButtonElement>('[data-action="clear-term"]')!.addEventListener('click', () => {
       const tab = getActiveTab();
-      if (tab) clearTab(tab);
-      inputEl.focus();
+      if (!tab) return;
+      if (tab.kind === 'hw-vm') {
+        tab.pty?.clearLocal();
+        tab.pty?.focus();
+      } else {
+        clearTab(tab);
+        inputEl.focus();
+      }
+    });
+    container.querySelector<HTMLButtonElement>('[data-action="qt-vm-sync"]')!.addEventListener('click', async () => {
+      try {
+        const count = await os.hwVm.syncDesktopToVm();
+        os.notify('VirtIO 9P Synced', `Synced ${count} Desktop file(s) to /mnt/desktop in x86 Linux 6.8.`, 'success');
+      } catch (err) {
+        os.notify('9P Sync Failed', String(err), 'error');
+      }
+    });
+    container.querySelector<HTMLButtonElement>('[data-action="qt-vm-open-full"]')!.addEventListener('click', () => {
+      os.openApp('linux-vm');
     });
 
-    // Create initial tab
+    const unsubVmState = os.hwVm.onStateChange((st) => {
+      updateVmSubbarState(st);
+      if (tabs.some((t) => t.kind === 'hw-vm')) {
+        renderTabsBar();
+      }
+    });
+
+    // Create initial Wasm Shell tab
     createTab(true);
+
+    if (ctx.args?.openVmTab) {
+      createOrFocusVmTab();
+    }
 
     // Run initial command if passed via launch args
     const initCmd =
@@ -821,15 +1027,34 @@ export const qterminalApp: AppDefinition = {
           ? ctx.args.command
           : '';
     if (initCmd) {
-      runCommandInActiveTab(initCmd);
+      if (ctx.args?.openVmTab) {
+        void sendVmQuickCommand(initCmd);
+      } else {
+        runCommandInActiveTab(initCmd);
+      }
     }
 
     return {
       onFocus() {
-        window.setTimeout(() => inputEl.focus(), 10);
+        window.setTimeout(() => focusActiveInput(), 10);
       },
       executeCommand(cmd: string) {
+        const active = getActiveTab();
+        if (active && active.kind === 'hw-vm') {
+          const wasmTab = tabs.find((t) => t.kind === 'wasm-shell');
+          if (wasmTab) {
+            switchTab(wasmTab.id);
+          } else {
+            createTab(true);
+          }
+        }
         runCommandInActiveTab(cmd);
+      },
+      destroy() {
+        unsubVmState();
+        for (const t of tabs) {
+          t.pty?.destroy();
+        }
       },
     };
   },

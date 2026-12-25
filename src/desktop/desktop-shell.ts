@@ -2,6 +2,7 @@ import '../styles/desktop.css';
 import type {
   AppDefinition,
   AppId,
+  HardwareVmClientInterface,
   KaliOSContext,
   KernelClientInterface,
   SecWasmClientInterface,
@@ -53,6 +54,7 @@ export class KaliDesktopShell {
     private rootEl: HTMLElement,
     private kernel: KernelClientInterface,
     private sec: SecWasmClientInterface,
+    private hwVm: HardwareVmClientInterface,
     private apps: AppDefinition[]
   ) {}
 
@@ -68,6 +70,7 @@ export class KaliDesktopShell {
     this.osContext = {
       kernel: this.kernel,
       sec: this.sec,
+      hwVm: this.hwVm,
       openApp: (appId: AppId, args?: Record<string, unknown>) => this.wm.openApp(appId, args),
       openFileInApp: (filePath: string) => this.handleOpenFileInApp(filePath),
       runInTerminal: (command: string) => this.handleRunInTerminal(command),
@@ -89,8 +92,8 @@ export class KaliDesktopShell {
     const watermarkEl = document.createElement('div');
     watermarkEl.className = 'kali-desktop-watermark';
     watermarkEl.innerHTML = `
-      <div class="kali-desktop-watermark-title" data-role="watermark-title">KALI LINUX ROLLING • WASM32</div>
-      <div class="kali-desktop-watermark-sub" data-role="watermark-sub">eth0: 10.13.37.2/24 • Kernel 6.12.8-kali-wasm</div>
+      <div class="kali-desktop-watermark-title" data-role="watermark-title">KALI LINUX ROLLING • WASM32 + x86 RING-0</div>
+      <div class="kali-desktop-watermark-sub" data-role="watermark-sub">eth0: 10.13.37.2/24 • Wasm 6.12.8 &amp; x86 Linux 6.8.12</div>
     `;
     this.shellEl.appendChild(watermarkEl);
 
@@ -123,6 +126,7 @@ export class KaliDesktopShell {
       this.shellEl,
       this.kernel,
       this.sec,
+      this.hwVm,
       this.wm,
       this.whisker,
       this.undercover,
@@ -185,6 +189,18 @@ export class KaliDesktopShell {
         label: 'QTerminal',
         iconSvg: getAppIcon('qterminal', KALI_ICONS.qterminal),
         activate: (os) => os.openApp('qterminal'),
+      },
+      {
+        id: 'desk-linux-vm',
+        label: 'x86 Linux 6.8 VM',
+        iconSvg: getAppIcon('linux-vm', KALI_ICONS.linuxVm),
+        activate: (os) => os.openApp('linux-vm'),
+      },
+      {
+        id: 'desk-net-hub',
+        label: 'Network Hub',
+        iconSvg: getAppIcon('net-hub', KALI_ICONS.netHub),
+        activate: (os) => os.openApp('net-hub'),
       },
       {
         id: 'desk-cyber-guide',
@@ -454,9 +470,9 @@ export class KaliDesktopShell {
     this.dropOverlayEl.hidden = true;
     this.dropOverlayEl.innerHTML = `
       <div class="kali-drop-card">
-        <div class="kali-drop-card-title">Drop Host Files into KaliWasm VFS</div>
+        <div class="kali-drop-card-title">Drop Host Files into KaliWasm VFS &amp; x86 VM (9P)</div>
         <div class="kali-drop-card-sub">
-          Writes directly to <span class="mono">/home/kali/Desktop/</span> and opens ELF/Wasm in KaliRE, PCAP in KaliShark, or scripts in Mousepad
+          Writes directly to <span class="mono">/home/kali/Desktop/</span> (and live-syncs to <span class="mono">/mnt/desktop/</span> in x86 Linux 6.8 VM), opening ELF/Wasm in KaliRE, PCAP in KaliShark, or scripts in Mousepad
         </div>
       </div>
     `;
@@ -654,11 +670,20 @@ export class KaliDesktopShell {
         const ok = this.kernel.writeFileBytes(destPath, bytes, 0o755);
         if (ok) {
           lastDestPath = destPath;
-          this.pushNotification(
-            'Host File Imported to VFS',
-            `Saved ${destPath} (${bytes.byteLength} bytes).`,
-            'success'
-          );
+          if (this.hwVm.state === 'running') {
+            void this.hwVm.syncFileToVm(`desktop/${cleanName}`, bytes);
+            this.pushNotification(
+              'Host File Imported & Synced to x86 VM',
+              `Saved ${destPath} (${bytes.byteLength} bytes) and synced to /mnt/desktop/${cleanName} in the x86 VM.`,
+              'success'
+            );
+          } else {
+            this.pushNotification(
+              'Host File Imported to VFS',
+              `Saved ${destPath} (${bytes.byteLength} bytes).`,
+              'success'
+            );
+          }
         } else {
           this.pushNotification('VFS Write Failed', `Could not write ${destPath}.`, 'error');
         }

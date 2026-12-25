@@ -533,6 +533,7 @@ fn parse_elf(
     let mut has_canary = false;
 
     let mut ctx = DisasmContext {
+        is_32bit: !is_64,
         binary: Some(bytes),
         load_segments,
         func_labels: HashMap::new(),
@@ -749,6 +750,7 @@ fn parse_elf(
             .entry(e_entry)
             .or_insert_with(|| "_start".to_string());
     }
+    ctx.is_32bit = !is_64;
 
     // Extract printable strings from .rodata*, .data*, .dynstr, .comment, .interp
     let mut strings_out: Vec<ExtractedString> = Vec::new();
