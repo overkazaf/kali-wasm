@@ -42,6 +42,31 @@ const CURATED_CLI_SHORTCUTS: Array<{
   iconSvg?: string;
 }> = [
   {
+    id: 'curated-kali-ai-webgpu',
+    name: 'KaliAI WebGPU Local LLM',
+    description: 'In-browser WebGPU & llama.cpp Wasm SIMD cybersecurity copilot, GGUF loader & OS tool agent',
+    kind: 'GUI',
+    iconSvg: KALI_ICONS.kaliAi,
+    categories: ['favorites', '02-vuln-analysis', '07-reverse-engineering', '10-system-utilities'],
+    launch: (os) => os.openApp('kali-ai'),
+  },
+  {
+    id: 'cli-ai-status',
+    name: 'ai --status (WebGPU & SIMD Probe)',
+    description: 'Probe browser WebGPU adapter, shader-f16, Wasm SIMD & active local LLM telemetry',
+    command: 'ai --status',
+    iconSvg: KALI_ICONS.kaliAi,
+    categories: ['favorites', '10-system-utilities'],
+  },
+  {
+    id: 'cli-ai-explain-elf',
+    name: 'ai "Explain /opt/samples/vault_auth.elf"',
+    description: 'Stream local GPU/SIMD LLM binary analysis in QTerminal: ai "Explain /opt/samples/vault_auth.elf"',
+    command: 'ai "Explain /opt/samples/vault_auth.elf"',
+    iconSvg: KALI_ICONS.kaliAi,
+    categories: ['favorites', '07-reverse-engineering', '02-vuln-analysis'],
+  },
+  {
     id: 'curated-x86-hw-vm',
     name: 'x86 Linux 6.8 Hardware VM',
     description: 'Boot Ring-0 Linux 6.8.12 i686 kernel (v86 Wasm JIT) with ttyS0 PTY & VirtIO 9P /mnt',
@@ -205,7 +230,7 @@ export class WhiskerMenu {
             type="search"
             id="kali-whisker-search"
             class="kali-input"
-            placeholder="Search Kali GUI tools & CLI utilities (nmap, sqlmap, elf, shark...)"
+            placeholder="Search Kali GUI tools & CLI utilities (ai, nmap, sqlmap, elf, shark...)"
             autocomplete="off"
             spellcheck="false"
           />
@@ -305,7 +330,9 @@ export class WhiskerMenu {
       },
     }));
 
-    const cliItems: LauncherItem[] = CURATED_CLI_SHORTCUTS.map((tool) => ({
+    const cliItems: LauncherItem[] = CURATED_CLI_SHORTCUTS.filter(
+      (tool) => !(tool.kind === 'GUI' && apps.some((a) => a.name.toLowerCase() === tool.name.toLowerCase()))
+    ).map((tool) => ({
       id: tool.id,
       name: tool.name,
       description: tool.description,

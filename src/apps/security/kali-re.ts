@@ -150,6 +150,17 @@ export function createKaliReApp(): AppDefinition {
               ${UI_ICONS.upload}
               <span>Upload Host Binary (.elf/.wasm)</span>
             </button>
+            <button
+              type="button"
+              id="kalire-ask-ai-btn"
+              class="kali-btn kali-btn-sm sec-btn-cyan"
+              data-role="ask-ai-btn"
+              title="Decompile &amp; audit loaded binary with local WebGPU / Wasm SIMD AI"
+              style="border-color:rgba(24,196,230,0.55);background:linear-gradient(180deg,rgba(24,196,230,0.2) 0%,rgba(43,125,233,0.16) 100%);color:#7be8ff;font-weight:600;"
+            >
+              ${UI_ICONS.bolt}
+              <span>Explain with WebGPU AI</span>
+            </button>
             <input type="file" class="sr-only" data-role="file-input" accept=".elf,.wasm,.bin,.so,.o,*/*" />
             <div class="sec-spacer"></div>
             <button class="kali-btn kali-btn-sm sec-btn-cyan" data-role="open-terminal-checksec" title="Run checksec & strings in QTerminal">
@@ -201,6 +212,7 @@ export function createKaliReApp(): AppDefinition {
       const targetSelect = container.querySelector('[data-role="target-select"]') as HTMLSelectElement;
       const reloadBtn = container.querySelector('[data-role="reload-btn"]') as HTMLButtonElement;
       const uploadBtn = container.querySelector('[data-role="upload-btn"]') as HTMLButtonElement;
+      const askAiBtn = container.querySelector('#kalire-ask-ai-btn') as HTMLButtonElement;
       const fileInput = container.querySelector('[data-role="file-input"]') as HTMLInputElement;
       const cliInspectBtn = container.querySelector('[data-role="open-terminal-checksec"]') as HTMLButtonElement;
       const summaryCard = container.querySelector('[data-role="summary-card"]') as HTMLElement;
@@ -1241,6 +1253,147 @@ export function createKaliReApp(): AppDefinition {
         }
       }
 
+      function buildAiReverseEngineeringPrompt(rep: BinaryAnalysisReport): string {
+        const cs = rep.checksec;
+        const crtNoiseRe =
+          /^(_init|_fini|_start|__libc_|_ITM_|__gmon_|deregister_tm_clones|register_tm_clones|__do_global_dtors_aux|frame_dummy|__cxa_|_dl_|_edata|_end|__bss_start|__data_start|__dso_handle)$/;
+        const highValueNames = new Set([
+          'main',
+          'verify_access_token',
+          'check_xor_flag',
+          'check_serial',
+          'legacy_echo',
+          'win_shell',
+        ]);
+
+        const sortedSymbols = [...rep.symbols]
+          .filter((s) => Boolean(s.name))
+          .sort((a, b) => {
+            const aRank = highValueNames.has(a.name) ? 2 : !crtNoiseRe.test(a.name) ? 1 : 0;
+            const bRank = highValueNames.has(b.name) ? 2 : !crtNoiseRe.test(b.name) ? 1 : 0;
+            if (bRank !== aRank) return bRank - aRank;
+            const aFn = a.kind.toLowerCase().includes('func') || a.kind.toLowerCase() === 'export' ? 1 : 0;
+            const bFn = b.kind.toLowerCase().includes('func') || b.kind.toLowerCase() === 'export' ? 1 : 0;
+            return bFn - aFn;
+          })
+          .slice(0, 14);
+
+        const symLines =
+          sortedSymbols.length > 0
+            ? sortedSymbols.map((s) => `  - ${s.name} @ ${s.addr} (${s.kind || 'SYM'})`).join('\n')
+            : '  (stripped / no symbol table)';
+
+        const linkerNoiseRe = /^(\/lib64\/ld-linux|GLIBC_|libc\.so|__gmon_start__|_ITM_)/;
+        const orderedStrings = [
+          ...rep.strings.filter((s) => s.section.includes('rodata') && !linkerNoiseRe.test(s.value)),
+          ...rep.strings.filter((s) => !s.section.includes('rodata') && !linkerNoiseRe.test(s.value)),
+          ...rep.strings.filter((s) => linkerNoiseRe.test(s.value)),
+        ];
+        const topStrings = orderedStrings
+          .slice(0, 15)
+          .map((s) => `  [${s.section || '.rodata'} @ ${s.addr}] ${JSON.stringify(s.value.slice(0, 96))}`);
+
+        let disasmSection = '';
+        if (rep.format === 'WASM' && rep.wasmInfo && rep.instructions.length === 0) {
+          const wi = rep.wasmInfo;
+          disasmSection = [
+            `## Wasm Module Structure`,
+            `  Functions: ${wi.functionCount} • Linear Memory: ${wi.memoryPages ?? 1} pages`,
+            `  Imports: ${wi.imports.slice(0, 15).join(', ') || '(none)'}`,
+            `  Exports: ${wi.exports.slice(0, 15).join(', ') || '(none)'}`,
+          ].join('\n');
+        } else {
+          const symBannerMap = buildSymbolBannerMap(rep.symbols);
+          let startIdx = 0;
+          let focusLabel = 'entry / .text';
+
+          if (rep.instructions.length > 0) {
+            if (selectedSymbolAddr) {
+              const normSym = normalizeHexAddr(selectedSymbolAddr);
+              const found = rep.instructions.findIndex((i) => normalizeHexAddr(i.addr) === normSym);
+              if (found >= 0) {
+                startIdx = found;
+                focusLabel = symBannerMap.get(normSym) || selectedSymbolAddr;
+              }
+            } else if (selectedInstAddr) {
+              const normInst = normalizeHexAddr(selectedInstAddr);
+              const found = rep.instructions.findIndex((i) => normalizeHexAddr(i.addr) === normInst);
+              if (found >= 0) {
+                startIdx = Math.max(0, found - 4);
+                focusLabel = selectedInstAddr;
+              }
+            } else {
+              const preferredSym =
+                sortedSymbols.find((s) => highValueNames.has(s.name) && s.name !== 'main') ||
+                sortedSymbols.find((s) => highValueNames.has(s.name)) ||
+                sortedSymbols.find(
+                  (s) =>
+                    !crtNoiseRe.test(s.name) &&
+                    (s.kind.toLowerCase().includes('func') || normalizeHexAddr(s.addr) !== '0')
+                );
+              if (preferredSym) {
+                const normPref = normalizeHexAddr(preferredSym.addr);
+                const found = rep.instructions.findIndex(
+                  (i) => normalizeHexAddr(i.addr) === normPref || i.symbolLabel === preferredSym.name
+                );
+                if (found >= 0) {
+                  startIdx = found;
+                  focusLabel = preferredSym.name;
+                }
+              } else {
+                const labelledIdx = rep.instructions.findIndex(
+                  (i) => i.symbolLabel && !crtNoiseRe.test(i.symbolLabel)
+                );
+                if (labelledIdx >= 0) {
+                  startIdx = labelledIdx;
+                  focusLabel = rep.instructions[labelledIdx].symbolLabel || focusLabel;
+                }
+              }
+            }
+          }
+
+          const slice = rep.instructions.slice(startIdx, startIdx + 45);
+          const instLines: string[] = [];
+          for (const ins of slice) {
+            const lbl = ins.symbolLabel || symBannerMap.get(normalizeHexAddr(ins.addr));
+            if (lbl) {
+              instLines.push(`<${lbl}>:`);
+            }
+            const cmt = ins.comment ? `  ; ${ins.comment}` : '';
+            instLines.push(`  ${ins.addr}: ${ins.mnemonic} ${ins.operands}${cmt}`);
+          }
+
+          disasmSection = [
+            `## Active Disassembly (${slice.length} instructions around ${focusLabel})`,
+            '```asm',
+            instLines.length > 0 ? instLines.join('\n') : '  (no instructions decoded)',
+            '```',
+          ].join('\n');
+        }
+
+        return [
+          `Reverse-engineer and audit this binary loaded in KaliRE Binary Lab:`,
+          ``,
+          `## Binary Metadata & checksec Hardening`,
+          `- Path: ${currentPath}`,
+          `- Format / Arch: ${rep.format} (${rep.arch}, ${rep.endian}-endian) • Entry Point: ${rep.entryPoint}`,
+          `- checksec: NX=${cs.nx ? 'Enabled' : 'Disabled'}, PIE=${cs.pie ? 'Enabled' : 'No PIE'}, Canary=${cs.canary ? 'Found' : 'None'}, RELRO=${cs.relro}, Stripped=${cs.stripped ? 'Yes' : 'No'}`,
+          ``,
+          `## Top User Symbols`,
+          symLines,
+          ``,
+          `## Key .rodata Strings (First 15)`,
+          topStrings.length > 0 ? topStrings.join('\n') : '  (no printable strings extracted)',
+          ``,
+          disasmSection,
+          ``,
+          `## Decompilation & Audit Request`,
+          `1. Decompile the disassembled function(s) into clean, readable C / pseudocode.`,
+          `2. Identify any hardcoded access tokens, XOR keys/flags, win functions, or memory-safety vulnerabilities (buffer overflows, unsafe calls, checksec weaknesses).`,
+          `3. Suggest the exact QTerminal verification or test command for \`${currentPath}\`.`,
+        ].join('\n');
+      }
+
       // Event Listeners
       targetSelect.addEventListener('change', () => {
         if (targetSelect.value) {
@@ -1255,6 +1408,19 @@ export function createKaliReApp(): AppDefinition {
       uploadBtn.addEventListener('click', () => {
         fileInput.value = '';
         fileInput.click();
+      });
+
+      askAiBtn.addEventListener('click', () => {
+        if (!report) {
+          os.notify(
+            'KaliRE Binary Lab',
+            'Load an ELF or Wasm binary first to run WebGPU AI decompilation.',
+            'warn'
+          );
+          return;
+        }
+        const prompt = buildAiReverseEngineeringPrompt(report);
+        os.openApp('kali-ai', { prompt, autoSend: true, enableTools: false });
       });
 
       fileInput.addEventListener('change', () => {

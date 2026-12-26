@@ -1,8 +1,10 @@
 import type {
+  AiRuntimeStatus,
   AppId,
   HardwareVmClientInterface,
   KaliOSContext,
   KernelClientInterface,
+  LocalAiClientInterface,
   NetBackendMode,
   NetRouterStatus,
   SecWasmClientInterface,
@@ -48,6 +50,37 @@ function formatNetBackendFull(mode: NetBackendMode): string {
   }
 }
 
+function formatAiTrayLabel(status: AiRuntimeStatus): string {
+  switch (status.state) {
+    case 'idle':
+      return 'AI: IDLE';
+    case 'probing':
+      return 'AI: PROBING';
+    case 'downloading':
+    case 'loading': {
+      const pct = Math.max(0, Math.min(100, Math.round(status.progressPct || 0)));
+      return `AI: LOADING ${pct}%`;
+    }
+    case 'ready':
+    case 'generating': {
+      const isGpu =
+        status.activeEngine === 'webllm-webgpu' ||
+        (status.computeBackendLabel || '').toLowerCase().includes('webgpu') ||
+        status.gpuLayersOffloaded > 0;
+      const prefix = isGpu ? 'GPU AI' : 'SIMD AI';
+      if (status.decodeTokensPerSec > 0) {
+        return `${prefix} • ${Math.round(status.decodeTokensPerSec)} t/s`;
+      }
+      if (status.state === 'generating') {
+        return `${prefix} • GEN`;
+      }
+      return `${prefix}: READY`;
+    }
+    case 'error':
+      return 'AI: ERR';
+  }
+}
+
 export class TopPanel {
   private el: HTMLElement;
   private appMenuBtnEl: HTMLButtonElement;
@@ -55,6 +88,9 @@ export class TopPanel {
   private wsBtns: Map<WorkspaceId, HTMLButtonElement> = new Map();
   private sparkCanvasEl: HTMLCanvasElement;
   private sparkLabelEl: HTMLElement;
+  private aiBtnEl: HTMLButtonElement;
+  private aiLedEl: HTMLElement;
+  private aiLabelEl: HTMLElement;
   private netBtnEl: HTMLButtonElement;
   private netLabelEl: HTMLElement;
   private kernelBtnEl: HTMLButtonElement;
@@ -73,12 +109,14 @@ export class TopPanel {
   private clockTimer: number | null = null;
   private unsubPackets: (() => void) | null = null;
   private unsubNetStatus: (() => void) | null = null;
+  private unsubAiStatus: (() => void) | null = null;
 
   constructor(
     hostEl: HTMLElement,
     private kernel: KernelClientInterface,
     private sec: SecWasmClientInterface,
     private hwVm: HardwareVmClientInterface,
+    private ai: LocalAiClientInterface,
     private wm: WindowManager,
     private whisker: WhiskerMenu,
     private undercover: UndercoverController,
@@ -91,6 +129,7 @@ export class TopPanel {
     this.el.setAttribute('aria-label', 'Xfce4 Top Panel');
 
     const initNetStatus = this.hwVm.getNetStatus();
+    const initAiStatus = this.ai.getStatus();
 
     this.el.innerHTML = `
       <div class="kali-panel-cluster" id="kali-panel-left">
@@ -107,6 +146,9 @@ export class TopPanel {
           </button>
           <button type="button" class="kali-quick-btn" id="kali-ql-qterminal" data-quick-launch="qterminal" title="Launch QTerminal">
             ${KALI_ICONS.qterminal}
+          </button>
+          <button type="button" class="kali-quick-btn" id="kali-ql-ai" data-quick-launch="kali-ai" title="KaliAI WebGPU Copilot">
+            ${KALI_ICONS.kaliAi}
           </button>
           <button type="button" class="kali-quick-btn" id="kali-ql-linux-vm" data-quick-launch="linux-vm" title="Launch x86 Linux 6.8 VM">
             ${KALI_ICONS.linuxVm}
@@ -141,6 +183,11 @@ export class TopPanel {
         <button type="button" class="kali-tray-pill" id="kali-tray-sparkline-btn" title="CPU & Wasm Linear Memory — Click for Task Manager">
           <canvas id="kali-tray-sparkline" width="52" height="18"></canvas>
           <span id="kali-tray-mem-label">384K</span>
+        </button>
+
+        <button type="button" class="kali-tray-pill" id="kali-tray-ai" title="KaliAI WebGPU / Wasm SIMD Copilot — Click to Open">
+          <span id="kali-tray-ai-led" style="width:7px;height:7px;border-radius:50%;background:#60738e;flex-shrink:0;transition:background 120ms ease,box-shadow 120ms ease;"></span>
+          <span id="kali-tray-ai-label">${formatAiTrayLabel(initAiStatus)}</span>
         </button>
 
         <button type="button" class="kali-tray-pill" id="kali-tray-net" title="eth0 Virtual NIC & Tunnel Status — Click for Network Status (Shift+Click for Network Hub)">
@@ -220,6 +267,9 @@ export class TopPanel {
     this.taskbarEl = this.el.querySelector<HTMLElement>('#kali-panel-taskbar')!;
     this.sparkCanvasEl = this.el.querySelector<HTMLCanvasElement>('#kali-tray-sparkline')!;
     this.sparkLabelEl = this.el.querySelector<HTMLElement>('#kali-tray-mem-label')!;
+    this.aiBtnEl = this.el.querySelector<HTMLButtonElement>('#kali-tray-ai')!;
+    this.aiLedEl = this.el.querySelector<HTMLElement>('#kali-tray-ai-led')!;
+    this.aiLabelEl = this.el.querySelector<HTMLElement>('#kali-tray-ai-label')!;
     this.netBtnEl = this.el.querySelector<HTMLButtonElement>('#kali-tray-net')!;
     this.netLabelEl = this.el.querySelector<HTMLElement>('#kali-tray-net-label')!;
     this.kernelBtnEl = this.el.querySelector<HTMLButtonElement>('#kali-tray-kernel')!;
@@ -231,6 +281,7 @@ export class TopPanel {
       this.wsBtns.set(ws, btn);
     });
 
+    this.updateAiTrayPill(initAiStatus);
     this.wireEvents();
     this.startTelemetryLoops();
     this.renderWindowTabs();
@@ -296,6 +347,13 @@ export class TopPanel {
       this.whisker.close();
       this.closePopovers();
       this.osGetter().openApp('task-manager');
+    });
+
+    // KaliAI Status Pill -> Open KaliAI WebGPU Copilot
+    this.aiBtnEl.addEventListener('click', () => {
+      this.whisker.close();
+      this.closePopovers();
+      this.osGetter().openApp('kali-ai');
     });
 
     // Network Activity Indicator -> Toggle Quick Network Status Popover (Shift+Click opens Network Hub)
@@ -420,6 +478,58 @@ export class TopPanel {
         this.renderNetPopover();
       }
     });
+
+    this.unsubAiStatus = this.ai.onStatusChange((status: AiRuntimeStatus) => {
+      this.updateAiTrayPill(status);
+      if (!this.kernelPopoverEl.hidden) {
+        this.renderKernelPopover();
+      }
+    });
+  }
+
+  private updateAiTrayPill(status: AiRuntimeStatus): void {
+    this.aiLabelEl.textContent = formatAiTrayLabel(status);
+
+    switch (status.state) {
+      case 'idle':
+        this.aiLedEl.style.background = '#60738e';
+        this.aiLedEl.style.boxShadow = 'none';
+        this.aiBtnEl.style.borderColor = '';
+        this.aiBtnEl.style.color = '';
+        break;
+      case 'probing':
+      case 'downloading':
+      case 'loading':
+        this.aiLedEl.style.background = '#f5a623';
+        this.aiLedEl.style.boxShadow = '0 0 6px rgba(245, 166, 35, 0.75)';
+        this.aiBtnEl.style.borderColor = 'rgba(245, 166, 35, 0.45)';
+        this.aiBtnEl.style.color = '#ffc25c';
+        break;
+      case 'ready':
+        this.aiLedEl.style.background = '#2ec27e';
+        this.aiLedEl.style.boxShadow = '0 0 6px rgba(46, 194, 126, 0.75)';
+        this.aiBtnEl.style.borderColor = 'rgba(24, 196, 230, 0.38)';
+        this.aiBtnEl.style.color = '#7be8ff';
+        break;
+      case 'generating':
+        this.aiLedEl.style.background = '#18c4e6';
+        this.aiLedEl.style.boxShadow = '0 0 8px #18c4e6';
+        this.aiBtnEl.style.borderColor = 'rgba(24, 196, 230, 0.65)';
+        this.aiBtnEl.style.color = '#9bf0ff';
+        break;
+      case 'error':
+        this.aiLedEl.style.background = '#e04f5f';
+        this.aiLedEl.style.boxShadow = '0 0 6px rgba(224, 79, 95, 0.75)';
+        this.aiBtnEl.style.borderColor = 'rgba(224, 79, 95, 0.45)';
+        this.aiBtnEl.style.color = '#ff7a88';
+        break;
+    }
+
+    const modelDesc = status.loadedModelLabel || status.loadedModelId || 'No model loaded';
+    const backendDesc = status.computeBackendLabel || 'WebGPU / Wasm SIMD';
+    const speedDesc =
+      status.decodeTokensPerSec > 0 ? ` • ${status.decodeTokensPerSec.toFixed(1)} tok/s` : '';
+    this.aiBtnEl.title = `KaliAI (${backendDesc}) — ${modelDesc}${speedDesc} — Click to Open`;
   }
 
   private triggerNetworkBlink(): void {
@@ -735,5 +845,6 @@ export class TopPanel {
     if (this.blinkTimer !== null) window.clearTimeout(this.blinkTimer);
     this.unsubPackets?.();
     this.unsubNetStatus?.();
+    this.unsubAiStatus?.();
   }
 }

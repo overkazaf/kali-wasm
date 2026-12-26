@@ -23,10 +23,12 @@ interface TerminalTabState {
   busy: boolean;
   queue: string[];
   pty?: SerialPtyTerminal;
+  abortActiveTask?: () => void;
 }
 
 const QUICK_COMMANDS: Array<{ label: string; cmd: string }> = [
   { label: 'kalifetch', cmd: 'kalifetch' },
+  { label: 'ai --status', cmd: 'ai --status' },
   { label: 'nmap 10.13.37.0/24', cmd: 'nmap -sV 10.13.37.0/24' },
   {
     label: 'sqlmap --dump',
@@ -36,6 +38,50 @@ const QUICK_COMMANDS: Array<{ label: string; cmd: string }> = [
   { label: 'ls /opt/samples', cmd: 'ls -la /opt/samples' },
   { label: 'Cyber Range Guide', cmd: 'cat ~/Desktop/README-CYBER-RANGE.md' },
 ];
+
+function tokenizeShellWords(line: string): string[] {
+  const tokens: string[] = [];
+  let cur = '';
+  let quote: "'" | '"' | null = null;
+  let hasToken = false;
+
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (quote) {
+      if (ch === '\\' && quote === '"' && i + 1 < line.length) {
+        cur += line[++i];
+      } else if (ch === quote) {
+        quote = null;
+      } else {
+        cur += ch;
+      }
+      hasToken = true;
+    } else if (ch === "'" || ch === '"') {
+      quote = ch;
+      hasToken = true;
+    } else if (ch === '\\' && i + 1 < line.length) {
+      cur += line[++i];
+      hasToken = true;
+    } else if (/\s/.test(ch)) {
+      if (hasToken) {
+        tokens.push(cur);
+        cur = '';
+        hasToken = false;
+      }
+    } else {
+      cur += ch;
+      hasToken = true;
+    }
+  }
+  if (hasToken) {
+    tokens.push(cur);
+  }
+  return tokens;
+}
+
+function padRight(str: string, len: number): string {
+  return str.length >= len ? str : str + ' '.repeat(len - str.length);
+}
 
 function escapeHtml(str: string): string {
   return str
@@ -739,6 +785,416 @@ export const qterminalApp: AppDefinition = {
       }
     };
 
+    const createLiveEntry = (tab: TerminalTabState) => {
+      const entryEl = document.createElement('div');
+      entryEl.className = 'qt-entry';
+      if (tab.historyHtml.length >= 400) {
+        tab.historyHtml.shift();
+        if (tab.id === activeTabId) {
+          historyEl.firstElementChild?.remove();
+        }
+      }
+      const entryIdx = tab.historyHtml.length;
+      tab.historyHtml.push('<div class="qt-entry"></div>');
+      if (tab.id === activeTabId) {
+        historyEl.appendChild(entryEl);
+        scrollToBottom();
+      }
+      const sync = () => {
+        if (entryIdx < tab.historyHtml.length) {
+          tab.historyHtml[entryIdx] = `<div class="qt-entry">${entryEl.innerHTML}</div>`;
+        }
+        if (tab.id === activeTabId) {
+          if (!entryEl.isConnected) {
+            const existing = historyEl.children[entryIdx];
+            if (existing) {
+              historyEl.replaceChild(entryEl, existing);
+            } else {
+              historyEl.appendChild(entryEl);
+            }
+          }
+          scrollToBottom();
+        }
+      };
+      return { entryEl, sync };
+    };
+
+    const runBuiltinAiCommand = async (tab: TerminalTabState, trimmedCmd: string): Promise<void> => {
+      const words = tokenizeShellWords(trimmedCmd);
+      const args = words.slice(1);
+      const firstArg = args[0] || '';
+
+      // 1. ai / ai --help
+      if (args.length === 0 || firstArg === '--help' || firstArg === '-h' || firstArg === 'help') {
+        const hw = await os.ai.probeHardware();
+        const st = os.ai.getStatus();
+        const gpuSummary =
+          hw.supported && hw.adapterFound
+            ? `\x1b[92mWebGPU Ready\x1b[0m (${hw.vendor || 'GPU'}${hw.architecture ? ` / ${hw.architecture}` : ''}, shader-f16: ${hw.hasShaderF16 ? '\x1b[92mYES\x1b[0m' : '\x1b[93mFP32\x1b[0m'})`
+            : `\x1b[93mWebGPU Unavailable\x1b[0m (Fallback: llama.cpp Wasm SIMD)`;
+        const modelSummary = st.loadedModelId
+          ? `\x1b[96m${st.loadedModelLabel || st.loadedModelId}\x1b[0m [\x1b[92m${st.state.toUpperCase()}\x1b[0m on ${st.computeBackendLabel}]`
+          : `\x1b[2mNone loaded (auto-loads starter model on first prompt)\x1b[0m`;
+
+        const lines = [
+          `\x1b[1;96mKaliAI Local WebGPU & Wasm SIMD Copilot\x1b[0m \x1b[2m(100% In-Browser • Zero Cloud API)\x1b[0m`,
+          `  Hardware : ${gpuSummary} • Wasm SIMD: ${hw.wasmSimdSupported ? '\x1b[92mYES\x1b[0m' : '\x1b[91mNO\x1b[0m'}`,
+          `  Engine   : \x1b[94m${hw.recommendedEngine}\x1b[0m`,
+          `  Model    : ${modelSummary}`,
+          ``,
+          `\x1b[1;94mUsage & Examples:\x1b[0m`,
+          `  \x1b[96mai --status\x1b[0m                                           Probe GPU adapter, shader-f16, SIMD & live tok/s`,
+          `  \x1b[96mai --models\x1b[0m                                           List local WebLLM & GGUF model catalog`,
+          `  \x1b[96mai --load <model-id>\x1b[0m                                  Download/load a model into WebGPU or Wasm SIMD`,
+          `  \x1b[96mai "解释 ELF checksec NX/PIE/RELRO"\x1b[0m                   Stream technical Q&A tokens in terminal`,
+          `  \x1b[96mai --tools "反汇编分析 /opt/samples/vault_auth.elf"\x1b[0m   Run autonomous OS Agent tool calls + analysis`,
+          `  \x1b[96mai --gui\x1b[0m                                              Open KaliAI WebGPU Copilot desktop window`,
+        ];
+        appendEntryToTab(tab, `<div class="qt-output">${renderAnsiToHtml(lines.join('\n'))}</div>`);
+        return;
+      }
+
+      // 2. ai --status
+      if (firstArg === '--status' || firstArg === 'status') {
+        const hw = await os.ai.probeHardware();
+        const st = os.ai.getStatus();
+        const webgpuTag =
+          hw.supported && hw.adapterFound
+            ? hw.isFallbackAdapter
+              ? '\x1b[93mSUPPORTED (Software Fallback Adapter)\x1b[0m'
+              : '\x1b[92mSUPPORTED (Hardware GPU Adapter)\x1b[0m'
+            : '\x1b[93mUNAVAILABLE (Using Wasm SIMD Engine)\x1b[0m';
+        const adapterDesc = [hw.vendor, hw.architecture, hw.device || hw.description]
+          .filter(Boolean)
+          .join(' • ') || 'Browser Default Adapter';
+
+        const lines = [
+          `\x1b[1;96m┌── KaliAI Local Compute & Hardware Telemetry ──────────────────────────\x1b[0m`,
+          `\x1b[96m│\x1b[0m WebGPU Status    : ${webgpuTag}`,
+          `\x1b[96m│\x1b[0m GPU Adapter      : \x1b[1m${adapterDesc}\x1b[0m`,
+          `\x1b[96m│\x1b[0m Shader Features  : shader-f16=${hw.hasShaderF16 ? '\x1b[92mENABLED\x1b[0m' : '\x1b[93mNO (auto-FP32)\x1b[0m'} • subgroups=${hw.hasSubgroups ? '\x1b[92mYES\x1b[0m' : '\x1b[2mNO\x1b[0m'}`,
+          `\x1b[96m│\x1b[0m GPU Memory Cap   : MaxBuffer ${hw.maxBufferSizeMB} MB • StorageBind ${hw.maxStorageBufferBindingSizeMB} MB • Est. VRAM ~${hw.estimatedVramMB} MB`,
+          `\x1b[96m│\x1b[0m Wasm CPU Engine  : SIMD128=${hw.wasmSimdSupported ? '\x1b[92mENABLED\x1b[0m' : '\x1b[91mNO\x1b[0m'} • MultiThread=${hw.wasmThreadsSupported ? '\x1b[92mENABLED\x1b[0m' : '\x1b[2mSINGLE-THREAD\x1b[0m'}`,
+          `\x1b[96m│\x1b[0m Recommended      : \x1b[94m${hw.recommendedEngine}\x1b[0m \x1b[2m(${hw.reason})\x1b[0m`,
+          `\x1b[96m├───────────────────────────────────────────────────────────────────────\x1b[0m`,
+          `\x1b[96m│\x1b[0m Lifecycle State  : \x1b[1;92m${st.state.toUpperCase()}\x1b[0m`,
+          `\x1b[96m│\x1b[0m Active Model     : ${st.loadedModelLabel || st.loadedModelId || '\x1b[2m(none loaded)\x1b[0m'}`,
+          `\x1b[96m│\x1b[0m Compute Backend  : ${st.computeBackendLabel || 'Idle'}${st.cachedInBrowser ? ' \x1b[92m[Cached]\x1b[0m' : ''}`,
+          `\x1b[96m│\x1b[0m Throughput       : Decode \x1b[96m${st.decodeTokensPerSec.toFixed(1)} tok/s\x1b[0m • Prefill \x1b[94m${st.prefillTokensPerSec.toFixed(1)} tok/s\x1b[0m • Total ${st.totalTokensGenerated} tok`,
+          ...(st.lastError ? [`\x1b[96m│\x1b[0m Last Error       : \x1b[91m${st.lastError}\x1b[0m`] : []),
+          `\x1b[1;96m└───────────────────────────────────────────────────────────────────────\x1b[0m`,
+        ];
+        appendEntryToTab(tab, `<div class="qt-output">${renderAnsiToHtml(lines.join('\n'))}</div>`);
+        return;
+      }
+
+      // 3. ai --models
+      if (firstArg === '--models' || firstArg === 'models') {
+        const catalog = os.ai.getCatalog();
+        const st = os.ai.getStatus();
+        const cachedList = await Promise.all(
+          catalog.map((m) => os.ai.isModelCached(m.id).catch(() => false))
+        );
+
+        const header =
+          `\x1b[1;96m${padRight('ID', 25)}${padRight('Engine', 15)}${padRight('Params', 8)}${padRight('Quant', 10)}${padRight('Download MB', 13)}${padRight('VRAM MB', 9)}State\x1b[0m`;
+        const sep = `\x1b[2m${'─'.repeat(88)}\x1b[0m`;
+        const rows = catalog.map((m, idx) => {
+          const isLoaded = st.loadedModelId === m.id && (st.state === 'ready' || st.state === 'generating');
+          const stateBadge = isLoaded
+            ? '\x1b[1;92m* ACTIVE\x1b[0m'
+            : cachedList[idx]
+              ? '\x1b[96mCACHED\x1b[0m'
+              : '\x1b[2mremote\x1b[0m';
+          const engColor = m.engine === 'webllm-webgpu' ? '\x1b[94m' : '\x1b[36m';
+          return (
+            `\x1b[1m${padRight(m.id, 25)}\x1b[0m` +
+            `${engColor}${padRight(m.engine, 15)}\x1b[0m` +
+            `${padRight(m.params, 8)}` +
+            `${padRight(m.quantization, 10)}` +
+            `${padRight(`${m.downloadSizeMB} MB`, 13)}` +
+            `${padRight(`${m.vramRequiredMB} MB`, 9)}` +
+            stateBadge
+          );
+        });
+
+        const footer = `\n\x1b[2mLoad a model directly in terminal:\x1b[0m \x1b[96mai --load <model-id>\x1b[0m`;
+        appendEntryToTab(
+          tab,
+          `<div class="qt-output">${renderAnsiToHtml([header, sep, ...rows, footer].join('\n'))}</div>`
+        );
+        return;
+      }
+
+      // 4. ai --load <model-id>
+      if (firstArg === '--load') {
+        const targetId = (args[1] || '').trim();
+        const catalog = os.ai.getCatalog();
+        if (!targetId) {
+          const ids = catalog.map((m) => m.id).join(', ');
+          appendEntryToTab(
+            tab,
+            `<div class="qt-output-stderr">${renderAnsiToHtml(
+              `Usage: ai --load <model-id>\nAvailable models: ${ids}`
+            )}</div>`
+          );
+          return;
+        }
+        const spec = catalog.find((m) => m.id === targetId);
+        if (!spec) {
+          const ids = catalog.map((m) => m.id).join(', ');
+          appendEntryToTab(
+            tab,
+            `<div class="qt-output-stderr">${renderAnsiToHtml(
+              `[KaliAI] Unknown model ID "${targetId}".\nAvailable models: ${ids}`
+            )}</div>`
+          );
+          return;
+        }
+
+        const { entryEl, sync } = createLiveEntry(tab);
+        const wrapEl = document.createElement('div');
+        wrapEl.className = 'qt-output';
+        const progressEl = document.createElement('div');
+        progressEl.style.color = '#7be8ff';
+        const backendLabel = spec.engine === 'webllm-webgpu' ? 'WebGPU' : 'Wasm SIMD (llama.cpp)';
+        progressEl.textContent = `[KaliAI] Loading local model ${spec.id} onto ${backendLabel}...`;
+        wrapEl.appendChild(progressEl);
+        entryEl.appendChild(wrapEl);
+        sync();
+
+        let aborted = false;
+        tab.abortActiveTask = () => {
+          aborted = true;
+          os.ai.abortGeneration();
+        };
+
+        const unsub = os.ai.onStatusChange((s) => {
+          if (s.state === 'downloading' || s.state === 'loading' || s.state === 'probing') {
+            const pct = Math.max(0, Math.min(100, Math.round(s.progressPct || 0)));
+            progressEl.textContent = `[KaliAI] Loading ${spec.id} onto ${backendLabel}... ${pct}% ${s.progressText ? `— ${s.progressText}` : ''}`;
+            sync();
+          }
+        });
+
+        try {
+          await os.ai.loadModel(spec.id);
+          const after = os.ai.getStatus();
+          progressEl.style.color = '#4ce09b';
+          progressEl.textContent = `[KaliAI] Ready: ${after.loadedModelLabel || spec.label} (${after.computeBackendLabel})`;
+          sync();
+        } catch (err) {
+          const errEl = document.createElement('div');
+          errEl.style.color = '#ff7a88';
+          errEl.textContent = aborted
+            ? '^C [Model Load Aborted]'
+            : `[KaliAI Load Error] ${err instanceof Error ? err.message : String(err)}`;
+          wrapEl.appendChild(errEl);
+          sync();
+        } finally {
+          unsub();
+          tab.abortActiveTask = undefined;
+        }
+        return;
+      }
+
+      // 5. ai --unload / ai --gui
+      if (firstArg === '--unload') {
+        await os.ai.unloadModel();
+        appendEntryToTab(
+          tab,
+          `<div class="qt-output">${renderAnsiToHtml('\x1b[92m[KaliAI]\x1b[0m Unloaded active model from browser memory.')}</div>`
+        );
+        return;
+      }
+
+      if (firstArg === '--gui' || firstArg === '--open') {
+        os.openApp('kali-ai');
+        appendEntryToTab(
+          tab,
+          `<div class="qt-output">${renderAnsiToHtml('\x1b[96m[KaliAI]\x1b[0m Opened KaliAI WebGPU Copilot window.')}</div>`
+        );
+        return;
+      }
+
+      // 6. ai [--tools] <prompt>
+      let hasToolsFlag = false;
+      const promptTokens: string[] = [];
+      for (let i = 0; i < args.length; i++) {
+        if ((args[i] === '--tools' || args[i] === '-t') && promptTokens.length === 0) {
+          hasToolsFlag = true;
+        } else {
+          promptTokens.push(args[i]);
+        }
+      }
+      const promptText = promptTokens.join(' ').trim();
+      if (!promptText) {
+        appendEntryToTab(
+          tab,
+          `<div class="qt-output-stderr">Usage: ai [--tools] "&lt;prompt&gt;"</div>`
+        );
+        return;
+      }
+
+      const { entryEl, sync } = createLiveEntry(tab);
+      const outWrap = document.createElement('div');
+      outWrap.className = 'qt-output';
+      entryEl.appendChild(outWrap);
+
+      const abortCtrl = new AbortController();
+      let aborted = false;
+      tab.abortActiveTask = () => {
+        if (aborted) return;
+        aborted = true;
+        abortCtrl.abort();
+        os.ai.abortGeneration();
+      };
+
+      try {
+        if (os.ai.getStatus().state !== 'ready') {
+          const hw = os.ai.getHardwareInfo() ?? (await os.ai.probeHardware());
+          const preferredStarter =
+            hw.recommendedEngine === 'webllm-webgpu'
+              ? 'webllm-smollm2-360m'
+              : 'gguf-smollm2-135m';
+          const catalog = os.ai.getCatalog();
+          const starterId = catalog.some((m) => m.id === preferredStarter)
+            ? preferredStarter
+            : (catalog.find((m) => m.engine === hw.recommendedEngine)?.id ?? preferredStarter);
+          const backendName =
+            hw.recommendedEngine === 'webllm-webgpu' ? 'WebGPU' : 'Wasm SIMD (llama.cpp)';
+
+          const loadBannerEl = document.createElement('div');
+          loadBannerEl.style.color = '#7be8ff';
+          loadBannerEl.textContent = `[KaliAI] Loading local model ${starterId} onto ${backendName}...`;
+          outWrap.appendChild(loadBannerEl);
+
+          const loadProgEl = document.createElement('div');
+          loadProgEl.style.color = '#8fa6c4';
+          loadProgEl.style.fontSize = '11.5px';
+          outWrap.appendChild(loadProgEl);
+          sync();
+
+          const unsubLoad = os.ai.onStatusChange((s) => {
+            if (s.state === 'downloading' || s.state === 'loading' || s.state === 'probing') {
+              const pct = Math.max(0, Math.min(100, Math.round(s.progressPct || 0)));
+              loadProgEl.textContent = `  ↳ ${pct}% ${s.progressText || s.state}`;
+              sync();
+            }
+          });
+
+          try {
+            await os.ai.loadModel(starterId);
+            loadProgEl.style.color = '#4ce09b';
+            loadProgEl.textContent = `  ↳ Ready (${os.ai.getStatus().computeBackendLabel || backendName})`;
+            sync();
+          } finally {
+            unsubLoad();
+          }
+        }
+
+        if (aborted) {
+          const abortEl = document.createElement('div');
+          abortEl.style.color = '#ff7a88';
+          abortEl.textContent = '^C [Aborted]';
+          outWrap.appendChild(abortEl);
+          sync();
+          return;
+        }
+
+        const toolsBoxEl = document.createElement('div');
+        outWrap.appendChild(toolsBoxEl);
+
+        const streamSpan = document.createElement('span');
+        streamSpan.className = 'qt-ai-stream';
+        streamSpan.style.whiteSpace = 'pre-wrap';
+        streamSpan.style.color = '#e6edf7';
+        outWrap.appendChild(streamSpan);
+        sync();
+
+        const res = await os.ai.chatStream({
+          messages: [
+            {
+              role: 'system',
+              content:
+                'You are KaliAI running locally inside KaliWasm Linux OS. Be concise and technical.',
+            },
+            {
+              role: 'user',
+              content: promptText,
+            },
+          ],
+          enableOsAgentTools: hasToolsFlag,
+          signal: abortCtrl.signal,
+          onToken: (delta) => {
+            streamSpan.textContent = (streamSpan.textContent || '') + delta;
+            sync();
+          },
+          onToolCallStart: (toolName, toolArgs) => {
+            const row = document.createElement('div');
+            row.style.color = '#18c4e6';
+            row.style.fontSize = '11.5px';
+            row.textContent = `[KaliAI Tool] ⚙ ${toolName}(${JSON.stringify(toolArgs)}) ...`;
+            toolsBoxEl.appendChild(row);
+            sync();
+          },
+          onToolCallDone: (trace) => {
+            const row = document.createElement('div');
+            row.style.color = trace.ok ? '#2ec27e' : '#ff7a88';
+            row.style.fontSize = '11.5px';
+            const snippet = (trace.output || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+            row.textContent = `[KaliAI Tool] ${trace.ok ? '✓' : '✗'} ${trace.tool} (${trace.durationMs}ms)${snippet ? `: ${snippet}` : ''}`;
+            toolsBoxEl.appendChild(row);
+            sync();
+          },
+        });
+
+        if (!streamSpan.textContent && res.text) {
+          streamSpan.textContent = res.text;
+        }
+
+        if (aborted) {
+          const abortTag = document.createElement('span');
+          abortTag.style.color = '#ff7a88';
+          abortTag.textContent = ' ^C';
+          outWrap.appendChild(abortTag);
+        }
+
+        const stFinal = os.ai.getStatus();
+        const isGpu =
+          stFinal.activeEngine === 'webllm-webgpu' ||
+          (stFinal.computeBackendLabel || '').toLowerCase().includes('webgpu') ||
+          stFinal.gpuLayersOffloaded > 0;
+        const tps = res.decodeTokensPerSec || stFinal.decodeTokensPerSec || 0;
+        const tokCount =
+          res.completionTokens ||
+          Math.max(1, Math.round((streamSpan.textContent || '').trim().split(/\s+/).filter(Boolean).length * 1.3));
+
+        const telemetryEl = document.createElement('div');
+        telemetryEl.style.marginTop = '4px';
+        telemetryEl.innerHTML = renderAnsiToHtml(
+          `\x1b[2m[Local ${isGpu ? 'GPU' : 'SIMD'} • ${tps.toFixed(1)} tok/s • ${tokCount} tokens]\x1b[0m`
+        );
+        outWrap.appendChild(telemetryEl);
+        sync();
+      } catch (err) {
+        if (aborted) {
+          const abortEl = document.createElement('div');
+          abortEl.style.color = '#ff7a88';
+          abortEl.textContent = '^C [Generation Aborted]';
+          outWrap.appendChild(abortEl);
+        } else {
+          const errEl = document.createElement('div');
+          errEl.style.color = '#ff7a88';
+          errEl.textContent = `[KaliAI Error] ${err instanceof Error ? err.message : String(err)}`;
+          outWrap.appendChild(errEl);
+        }
+        sync();
+      } finally {
+        tab.abortActiveTask = undefined;
+      }
+    };
+
     const drainTabQueue = async (tab: TerminalTabState) => {
       if (tab.busy) return;
       while (tab.queue.length > 0) {
@@ -804,6 +1260,23 @@ export const qterminalApp: AppDefinition = {
           continue;
         }
 
+        // Intercept built-in local GPU/SIMD `ai` command before kernel.exec
+        if (trimmed === 'ai' || /^ai\s+/.test(trimmed)) {
+          await runBuiltinAiCommand(tab, trimmed);
+          tab.busy = false;
+          if (tab.id === activeTabId) {
+            inputEl.disabled = false;
+            promptLine1El.innerHTML = buildKaliPromptTopHtml(tab.user, tab.uid, tab.hostname, tab.cwd);
+            promptPrefixEl.innerHTML = buildKaliPromptBottomPrefixHtml(tab.uid);
+            renderTabsBar();
+            scrollToBottom();
+            inputEl.focus();
+          } else {
+            renderTabsBar();
+          }
+          continue;
+        }
+
         try {
           const res = await os.kernel.exec(cmdLine, tab.sessionId);
           tab.user = res.user || tab.user;
@@ -865,6 +1338,53 @@ export const qterminalApp: AppDefinition = {
       const tab = getActiveTab();
       if (!tab || tab.busy) return;
       const line = inputEl.value;
+
+      // Built-in completion for `ai` flags and model IDs
+      if (/^ai\s+/.test(line)) {
+        const afterAi = line.slice(3);
+        if (afterAi.startsWith('--load ')) {
+          const partialId = afterAi.slice('--load '.length).trim();
+          const modelMatches = os.ai
+            .getCatalog()
+            .map((m) => m.id)
+            .filter((id) => id.startsWith(partialId));
+          if (modelMatches.length === 1) {
+            inputEl.value = `ai --load ${modelMatches[0]} `;
+            completionsEl.hidden = true;
+            return;
+          }
+          if (modelMatches.length > 1) {
+            const common = longestCommonPrefix(modelMatches);
+            if (common.length > partialId.length) {
+              inputEl.value = `ai --load ${common}`;
+            }
+            completionsEl.innerHTML = modelMatches.map((m) => `<span>${escapeHtml(m)}</span>`).join('');
+            completionsEl.hidden = false;
+            scrollToBottom();
+            return;
+          }
+        } else if (!afterAi.includes(' ')) {
+          const flagCandidates = ['--status', '--models', '--load', '--tools', '--help', '--gui'].filter(
+            (f) => f.startsWith(afterAi)
+          );
+          if (flagCandidates.length === 1) {
+            inputEl.value = `ai ${flagCandidates[0]} `;
+            completionsEl.hidden = true;
+            return;
+          }
+          if (flagCandidates.length > 1) {
+            const common = longestCommonPrefix(flagCandidates);
+            if (common.length > afterAi.length) {
+              inputEl.value = `ai ${common}`;
+            }
+            completionsEl.innerHTML = flagCandidates.map((f) => `<span>${escapeHtml(f)}</span>`).join('');
+            completionsEl.hidden = false;
+            scrollToBottom();
+            return;
+          }
+        }
+      }
+
       const matches = os.kernel.complete(line, tab.sessionId);
       if (!matches || matches.length === 0) {
         completionsEl.hidden = true;
@@ -908,6 +1428,23 @@ export const qterminalApp: AppDefinition = {
       }
     };
 
+    // Global Ctrl+C listener to abort active streaming AI generation even while inputEl is disabled
+    const onWindowKeyDown = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey && (e.key === 'c' || e.key === 'C'))) return;
+      const tab = getActiveTab();
+      if (!tab || tab.kind !== 'wasm-shell' || !tab.abortActiveTask) return;
+      if (!container.isConnected || container.offsetParent === null) return;
+      const sel = window.getSelection()?.toString();
+      if (sel && sel.length > 0) return;
+      const winEl = container.closest('.kali-window');
+      if (winEl && !winEl.classList.contains('is-focused') && !container.contains(document.activeElement)) {
+        return;
+      }
+      e.preventDefault();
+      tab.abortActiveTask();
+    };
+    window.addEventListener('keydown', onWindowKeyDown);
+
     // Wire Terminal Keyboard Input
     inputEl.addEventListener('keydown', (e) => {
       const tab = getActiveTab();
@@ -949,6 +1486,10 @@ export const qterminalApp: AppDefinition = {
           return;
         }
         e.preventDefault();
+        if (tab.abortActiveTask) {
+          tab.abortActiveTask();
+          return;
+        }
         const aborted = inputEl.value;
         const echoHtml =
           `<div>${buildKaliPromptTopHtml(tab.user, tab.uid, tab.hostname, tab.cwd)}</div>` +
@@ -1051,8 +1592,10 @@ export const qterminalApp: AppDefinition = {
         runCommandInActiveTab(cmd);
       },
       destroy() {
+        window.removeEventListener('keydown', onWindowKeyDown);
         unsubVmState();
         for (const t of tabs) {
+          t.abortActiveTask?.();
           t.pty?.destroy();
         }
       },

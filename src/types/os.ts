@@ -80,7 +80,8 @@ export type AppId =
   | 'web-proxy'
   | 'cyber-crypt'
   | 'linux-vm'
-  | 'net-hub';
+  | 'net-hub'
+  | 'kali-ai';
 
 export type DesktopActionEvent =
   | { type: 'clear' }
@@ -431,10 +432,128 @@ export interface HardwareVmClientInterface {
   onNetStatusChange(listener: (status: NetRouterStatus) => void): () => void;
 }
 
+export type LocalAiEngineKind = 'webllm-webgpu' | 'wllama-gguf';
+
+export interface WebGpuProbeInfo {
+  supported: boolean;
+  adapterFound: boolean;
+  isFallbackAdapter: boolean;
+  vendor: string;
+  architecture: string;
+  device: string;
+  description: string;
+  hasShaderF16: boolean;
+  hasSubgroups: boolean;
+  maxBufferSizeMB: number;
+  maxStorageBufferBindingSizeMB: number;
+  estimatedVramMB: number;
+  wasmSimdSupported: boolean;
+  wasmThreadsSupported: boolean;
+  recommendedEngine: LocalAiEngineKind;
+  reason: string;
+}
+
+export interface LocalModelSpec {
+  id: string;
+  engine: LocalAiEngineKind;
+  label: string;
+  family: string;
+  params: string;
+  quantization: string;
+  downloadSizeMB: number;
+  vramRequiredMB: number;
+  contextWindow: number;
+  recommendedFor: string;
+  /** WebLLM prebuilt model_id (for webllm-webgpu; automatically swaps q4f16_1 -> q4f32_1 if GPU lacks shader-f16) */
+  webllmModelId?: string;
+  webllmF32FallbackId?: string;
+  /** Direct HuggingFace GGUF resolve URL (for wllama-gguf) */
+  ggufUrl?: string;
+  supportsAgentTools: boolean;
+}
+
+export type AiEngineLifecycleState = 'idle' | 'probing' | 'downloading' | 'loading' | 'ready' | 'generating' | 'error';
+
+export interface AiRuntimeStatus {
+  state: AiEngineLifecycleState;
+  activeEngine: LocalAiEngineKind | null;
+  loadedModelId: string | null;
+  loadedModelLabel: string | null;
+  computeBackendLabel: string;
+  progressPct: number;
+  progressText: string;
+  prefillTokensPerSec: number;
+  decodeTokensPerSec: number;
+  totalTokensGenerated: number;
+  gpuLayersOffloaded: number;
+  cachedInBrowser: boolean;
+  lastError?: string;
+}
+
+export interface AiChatMessage {
+  role: 'system' | 'user' | 'assistant' | 'tool';
+  content: string;
+  toolName?: string;
+  timestamp?: number;
+}
+
+export interface AiAgentToolCallTrace {
+  id: string;
+  tool:
+    | 'exec_wasm_shell'
+    | 'exec_x86_vm'
+    | 'disassemble_binary'
+    | 'inspect_packets'
+    | 'read_vfs_file'
+    | 'write_vfs_file';
+  args: Record<string, unknown>;
+  output: string;
+  durationMs: number;
+  ok: boolean;
+}
+
+export interface AiStreamOptions {
+  messages: AiChatMessage[];
+  temperature?: number;
+  maxTokens?: number;
+  enableOsAgentTools?: boolean;
+  maxAgentToolSteps?: number;
+  onToken?: (delta: string, fullText: string, liveTokPerSec: number) => void;
+  onToolCallStart?: (toolName: string, args: Record<string, unknown>) => void;
+  onToolCallDone?: (trace: AiAgentToolCallTrace) => void;
+  signal?: AbortSignal;
+}
+
+export interface AiCompletionResult {
+  text: string;
+  toolTraces: AiAgentToolCallTrace[];
+  promptTokens: number;
+  completionTokens: number;
+  elapsedMs: number;
+  decodeTokensPerSec: number;
+  prefillTokensPerSec: number;
+}
+
+export interface LocalAiClientInterface {
+  probeHardware(forceRefresh?: boolean): Promise<WebGpuProbeInfo>;
+  getHardwareInfo(): WebGpuProbeInfo | null;
+  getCatalog(): LocalModelSpec[];
+  getStatus(): AiRuntimeStatus;
+  onStatusChange(listener: (status: AiRuntimeStatus) => void): () => void;
+  isModelCached(modelId: string): Promise<boolean>;
+  loadModel(modelId: string, opts?: { gpuLayers?: number }): Promise<void>;
+  loadLocalGgufFile(file: File, opts?: { gpuLayers?: number; contextWindow?: number }): Promise<void>;
+  unloadModel(): Promise<void>;
+  abortGeneration(): void;
+  clearModelCache(): Promise<void>;
+  chatStream(opts: AiStreamOptions): Promise<AiCompletionResult>;
+}
+
 export interface KaliOSContext {
   kernel: KernelClientInterface;
   sec: SecWasmClientInterface;
   hwVm: HardwareVmClientInterface;
+  ai: LocalAiClientInterface;
   openApp: (appId: AppId, args?: Record<string, unknown>) => string;
   openFileInApp: (filePath: string) => void;
   runInTerminal: (command: string) => void;
@@ -442,4 +561,5 @@ export interface KaliOSContext {
   toggleUndercover: () => void;
   isUndercover: () => boolean;
 }
+
 

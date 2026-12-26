@@ -202,6 +202,20 @@ export const KALI_ICONS = {
     <circle cx="22.5" cy="21" r="2.4" fill="#0d1b2e" stroke="#f5a623" stroke-width="1.5"/>
   </svg>`,
 
+  // KaliAI WebGPU & Wasm SIMD Neural Tensor Core
+  kaliAi: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="4" y="4" width="24" height="24" rx="4.5" fill="#0b1524" stroke="#2b7de9" stroke-width="1.5"/>
+    <rect x="8.5" y="8.5" width="15" height="15" rx="2.5" fill="#18c4e6" fill-opacity="0.14" stroke="#18c4e6" stroke-width="1.35"/>
+    <path d="M10.5 4V1.8M16 4V1.8M21.5 4V1.8M10.5 30.2V28M16 30.2V28M21.5 30.2V28M4 10.5H1.8M4 16H1.8M4 21.5H1.8M30.2 10.5H28M30.2 16H28M30.2 21.5H28" stroke="#4794ff" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M12 12L16 16L20 12M12 20L16 16L20 20M16 11.2V20.8M11.2 16H20.8" stroke="#2b7de9" stroke-width="1.15" stroke-linecap="round"/>
+    <circle cx="12" cy="12" r="1.45" fill="#4794ff"/>
+    <circle cx="20" cy="12" r="1.45" fill="#18c4e6"/>
+    <circle cx="12" cy="20" r="1.45" fill="#18c4e6"/>
+    <circle cx="20" cy="20" r="1.45" fill="#2ec27e"/>
+    <circle cx="16" cy="16" r="2.3" fill="#0d1c30" stroke="#7be8ff" stroke-width="1.4"/>
+    <circle cx="16" cy="16" r="0.95" fill="#2ec27e"/>
+  </svg>`,
+
   reset: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
     <path d="M4.5 9.5A5.8 5.8 0 1 1 6.2 14.2"/>
     <path d="M4.2 5.5V9.8H8.5"/>

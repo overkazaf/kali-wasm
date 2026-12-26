@@ -3,15 +3,18 @@ import './styles/desktop.css';
 import './styles/system-apps.css';
 import './styles/security-apps.css';
 import './styles/vm-apps.css';
+import './styles/ai-app.css';
 
 import { createKernelClient } from './wasm/kernel-client';
 import { createSecWasmClient } from './wasm/sec-client';
 import { createWasiRunner } from './wasm/wasi-runtime';
 import { createHardwareVmClient } from './vm';
+import { createLocalAiClient } from './ai';
 import { KaliDesktopShell } from './desktop/desktop-shell';
 import { getSystemApps } from './apps/system';
 import { getSecurityApps } from './apps/security';
 import { getVmApps } from './apps/vm';
+import { getAiApps } from './apps/ai';
 
 async function bootstrapKaliWasmOS(): Promise<void> {
   const rootEl = document.getElementById('kali-os-root');
@@ -64,8 +67,11 @@ async function bootstrapKaliWasmOS(): Promise<void> {
     // Create the real x86 Hardware Linux 6.8 VM + 3-mode L2/L3 network router controller
     const hwVm = createHardwareVmClient(kernel);
 
-    const apps = [...getSystemApps(), ...getVmApps(), ...getSecurityApps()];
-    const shell = new KaliDesktopShell(rootEl, kernel, sec, hwVm, apps);
+    // Create the dual-engine In-Browser WebGPU + llama.cpp Wasm SIMD Local LLM & OS Agent client
+    const ai = createLocalAiClient({ kernel, sec, hwVm });
+
+    const apps = [...getSystemApps(), ...getVmApps(), ...getAiApps(), ...getSecurityApps()];
+    const shell = new KaliDesktopShell(rootEl, kernel, sec, hwVm, ai, apps);
     const skipBoot = new URLSearchParams(window.location.search).get('fastboot') === '1';
     const os = await shell.boot({ skipBootAnimation: skipBoot });
 
@@ -74,6 +80,7 @@ async function bootstrapKaliWasmOS(): Promise<void> {
       kernel,
       sec,
       hwVm,
+      ai,
       os,
     };
   } catch (err) {

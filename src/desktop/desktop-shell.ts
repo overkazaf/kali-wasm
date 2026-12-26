@@ -5,6 +5,7 @@ import type {
   HardwareVmClientInterface,
   KaliOSContext,
   KernelClientInterface,
+  LocalAiClientInterface,
   SecWasmClientInterface,
 } from '../types/os';
 import { runKaliBootSequence } from './boot-screen';
@@ -55,6 +56,7 @@ export class KaliDesktopShell {
     private kernel: KernelClientInterface,
     private sec: SecWasmClientInterface,
     private hwVm: HardwareVmClientInterface,
+    private ai: LocalAiClientInterface,
     private apps: AppDefinition[]
   ) {}
 
@@ -71,7 +73,16 @@ export class KaliDesktopShell {
       kernel: this.kernel,
       sec: this.sec,
       hwVm: this.hwVm,
-      openApp: (appId: AppId, args?: Record<string, unknown>) => this.wm.openApp(appId, args),
+      ai: this.ai,
+      openApp: (appId: AppId, args?: Record<string, unknown>) => {
+        const winId = this.wm.openApp(appId, args);
+        if (appId === 'kali-ai' && args?.prompt) {
+          window.setTimeout(() => {
+            window.dispatchEvent(new CustomEvent('kali-ai:prompt', { detail: args }));
+          }, 30);
+        }
+        return winId;
+      },
       openFileInApp: (filePath: string) => this.handleOpenFileInApp(filePath),
       runInTerminal: (command: string) => this.handleRunInTerminal(command),
       notify: (title: string, message: string, level = 'info') =>
@@ -92,7 +103,7 @@ export class KaliDesktopShell {
     const watermarkEl = document.createElement('div');
     watermarkEl.className = 'kali-desktop-watermark';
     watermarkEl.innerHTML = `
-      <div class="kali-desktop-watermark-title" data-role="watermark-title">KALI LINUX ROLLING • WASM32 + x86 RING-0</div>
+      <div class="kali-desktop-watermark-title" data-role="watermark-title">KALI LINUX ROLLING • WASM32 + x86 RING-0 + WEBGPU AI</div>
       <div class="kali-desktop-watermark-sub" data-role="watermark-sub">eth0: 10.13.37.2/24 • Wasm 6.12.8 &amp; x86 Linux 6.8.12</div>
     `;
     this.shellEl.appendChild(watermarkEl);
@@ -127,6 +138,7 @@ export class KaliDesktopShell {
       this.kernel,
       this.sec,
       this.hwVm,
+      this.ai,
       this.wm,
       this.whisker,
       this.undercover,
@@ -189,6 +201,12 @@ export class KaliDesktopShell {
         label: 'QTerminal',
         iconSvg: getAppIcon('qterminal', KALI_ICONS.qterminal),
         activate: (os) => os.openApp('qterminal'),
+      },
+      {
+        id: 'desk-kali-ai',
+        label: 'KaliAI WebGPU',
+        iconSvg: getAppIcon('kali-ai', KALI_ICONS.kaliAi),
+        activate: (os) => os.openApp('kali-ai'),
       },
       {
         id: 'desk-linux-vm',
@@ -470,9 +488,9 @@ export class KaliDesktopShell {
     this.dropOverlayEl.hidden = true;
     this.dropOverlayEl.innerHTML = `
       <div class="kali-drop-card">
-        <div class="kali-drop-card-title">Drop Host Files into KaliWasm VFS &amp; x86 VM (9P)</div>
+        <div class="kali-drop-card-title">Drop Host Files or .gguf Models into KaliWasm OS</div>
         <div class="kali-drop-card-sub">
-          Writes directly to <span class="mono">/home/kali/Desktop/</span> (and live-syncs to <span class="mono">/mnt/desktop/</span> in x86 Linux 6.8 VM), opening ELF/Wasm in KaliRE, PCAP in KaliShark, or scripts in Mousepad
+          Streams <span class="mono">.gguf</span> weights directly onto KaliAI WebGPU / Wasm SIMD, or writes files to <span class="mono">/home/kali/Desktop/</span> &amp; <span class="mono">/mnt/desktop/</span>
         </div>
       </div>
     `;
@@ -662,6 +680,19 @@ export class KaliDesktopShell {
     let lastDestPath = '';
 
     for (const file of files) {
+      if (file.name.toLowerCase().endsWith('.gguf')) {
+        this.osContext.openApp('kali-ai');
+        this.pushNotification(
+          'KaliAI Local GGUF Model',
+          'Loading local GGUF model onto WebGPU / Wasm SIMD...',
+          'info'
+        );
+        void this.ai.loadLocalGgufFile(file).catch((err) => {
+          this.pushNotification('GGUF Load Error', String(err), 'error');
+        });
+        continue;
+      }
+
       try {
         const buffer = await file.arrayBuffer();
         const bytes = new Uint8Array(buffer);

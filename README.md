@@ -1,50 +1,55 @@
-# KaliWasm OS v2.0 (`kali-wasm`)
+# KaliWasm OS v3.0 (`kali-wasm`)
 
 > **Live Online OS (GitHub Pages): [https://overkazaf.github.io/kali-wasm/](https://overkazaf.github.io/kali-wasm/)**
 >
-> **Dual-Engine Browser Linux & Offensive Security OS**:
-> 1. **Real Hardware `x86` Linux 6.8.12 Kernel (`v86` WebAssembly JIT)** executing genuine native `i686` Linux ELF binaries (`nmap`, `curl`, `nc`, `gobuster`, `redis-cli`, `checksec`, `readelf`, `busybox`, `wget`, `socat`, `lua`) with bidirectional **`Virtio-9P`** desktop file sharing.
-> 2. **Instant-Boot Rust WebAssembly Microkernel (`wasm32-unknown-unknown`) + WASI Preview 1 (`wasm32-wasip1`)** + **ELF32/ELF64 `x86`/`x86_64` Reverse-Engineering & Cryptography Suite**.
-> 3. **3-Mode Hot-Switchable Network Stack** (`In-Browser Wasm NAT + DoH + Multi-Tab L2 Mesh`, `Public WebSocket L2 Switch`, and **`kali-net-relay` Unrestricted Real TCP / UDP / ICMP Tunnel**).
+> **Tri-Engine Browser Linux, Reverse-Engineering & Local WebGPU AI Operating System**:
+> 1. **In-Browser Local WebGPU LLM & Autonomous RE Agent (`KaliAI`)**: Dual-engine client-side GPU inference powered by **WebLLM (`@mlc-ai/web-llm` TVM WGSL Compute Shaders)** + **Wllama v4 (`llama.cpp` WebGPU Hybrid + 128-bit Wasm SIMD GGUF Engine)** — zero API keys, zero cloud inference servers, 100% on-device GPU execution with direct OS tool-calling (`disassemble_binary`, `exec_wasm_shell`, `exec_x86_vm`, `inspect_packets`, `read_vfs_file`, `write_vfs_file`) and drag-and-drop local `.gguf` model loading.
+> 2. **Real Hardware `x86` Linux 6.8.12 Kernel (`v86` WebAssembly JIT)** executing native `i686` Linux ELF binaries (`nmap`, `curl`, `nc`, `redis-cli`, `checksec`, `readelf`, `busybox`, `wget`, `socat`, `lua`) with bidirectional **`Virtio-9P`** desktop file sharing.
+> 3. **Instant-Boot Rust WebAssembly Microkernel (`wasm32-unknown-unknown`) + WASI Preview 1 (`wasm32-wasip1`) + 3-Mode Real Network Stack** (`In-Browser Wasm NAT + DoH + Multi-Tab L2 Mesh`, `Public WebSocket L2 Switch`, and **`kali-net-relay` Unrestricted Real TCP / UDP / ICMP Tunnel**).
 
 ---
 
 ## Architecture
 
 ```
-┌──────────────────────────────────────────────────────────────────────────────────────┐
-│                         KaliWasm Xfce 4.18 Dark Desktop Shell                        │
-│   Whisker Menu (01-10) • 4 Workspaces • KaliRE • KaliShark • Zenmap • Network Hub    │
-├──────────────────────────────────────────┬───────────────────────────────────────────┤
-│  Engine 1: v86 Wasm x86 Hardware VM      │  Engine 2: Rust Wasm Microkernel + WASI   │
-│  • Real Linux 6.8.12 (i686) bzImage      │  • Instant <200ms POSIX VFS + IndexedDB   │
-│  • Native i686 ELF Execution (Ring 0/3)  │  • ELF32/64 x86 & x86_64 Disassembler     │
-│  • Real Kernel TCP/IP Stack + virtio-net │  • Pure-Rust MD5/NTLM/SHA/RC4/XOR/Hashcat │
-│  • Live Virtio-9P Mount (/mnt <-> VFS)   │  • Standalone wasm32-wasip1 Binaries      │
-├──────────────────────────────────────────┴───────────────────────────────────────────┤
-│            Hot-Switchable Layer-2 / Layer-3 Virtual Switch & Packet Tap              │
-│   (Every raw Ethernet frame on eth0 is decoded live into KaliShark Wireshark GUI!)   │
-├──────────────────────────┬─────────────────────────┬─────────────────────────────────┤
-│ Mode 1: Wasm NAT + DoH   │ Mode 2: Public WSS L2   │ Mode 3: kali-net-relay Sidecar  │
-│ • Serverless GitHub Pages│ • wss://relay.widgetry  │ • Node.js (0-dep) & Rust daemon │
-│ • Real Cloudflare DoH DNS│ • Zero-install outbound │ • Real OS TCP / UDP / ICMP      │
-│ • BroadcastChannel L2 LAN│   Internet for Linux VM │ • Scan & hit real LAN / Docker  │
-│ • 10.13.37.0/24 Range    │                         │   / Internet / CTF targets!     │
-└──────────────────────────┴─────────────────────────┴─────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│                          KaliWasm Xfce 4.18 Dark Desktop Shell                         │
+│   KaliAI WebGPU Copilot • KaliRE • KaliShark • Zenmap • x86 Linux VM • Network Hub     │
+├───────────────────────────┬────────────────────────────┬───────────────────────────────┤
+│  Engine 1: Local WebGPU   │  Engine 2: v86 x86 VM      │  Engine 3: Rust Wasm + WASI   │
+│  LLM & Autonomous Agent   │  • Real Linux 6.8.12 i686  │  • Instant POSIX VFS + IDB    │
+│  • WebLLM (TVM WGSL FP16) │  • Native i686 ELF Ring-3  │  • ELF32/64 x86/x64 Disasm    │
+│  • Wllama v4 (llama.cpp   │  • Real Kernel AF_INET     │  • MD5/NTLM/SHA/RC4/XOR/JWT   │
+│    WebGPU + Wasm SIMD)    │  • Live Virtio-9P (/mnt)   │  • Standalone WASI Binaries   │
+│  • Drop any local .gguf!  │                            │                               │
+│  • 6 Live OS Agent Tools  │                            │                               │
+├───────────────────────────┴────────────────────────────┴───────────────────────────────┤
+│             Hot-Switchable Layer-2 / Layer-3 Virtual Switch & Packet Tap               │
+│   Mode 1: Wasm NAT + DoH + L2 Tab Mesh │ Mode 2: Public WSS │ Mode 3: kali-net-relay   │
+└────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## What Runs for Real?
+## In-Browser Local WebGPU LLM Engine (`KaliAI` v3.0)
 
-| Subsystem | Execution Layer | Details |
-| :--- | :--- | :--- |
-| **Linux 6.8.12 Kernel (`x86 Linux 6.8 VM`)** | `v86.wasm` x86 CPU JIT | Genuine Ring-0 Linux 6.8.12 `i686` kernel booting `buildroot-bzimage68.bin` in ~3s with `ttyS0` PTY, VGA console, `virtio-net` (`eth0`), and `virtio-9p` (`/mnt`). |
-| **Native `i686` Linux ELF Tools** | Native `x86` instructions inside Linux 6.8 | Static musl `i686` ELF binaries (`crates/kali-x86-tools`) executing real Linux `AF_INET` socket & file syscalls: `nmap`, `curl`, `nc`, `gobuster`, `redis-cli`, `checksec`, `readelf`, `kalifetch`, plus `#![no_std]` `int 0x80` ELF32 challenges `crackme_x86.elf` & `vault_auth_x86.elf`. Drag any 32-bit `x86` ELF onto the desktop and execute `/mnt/desktop/<file>`! |
-| **3-Mode Real Networking** | Linux `eth0` L2 frames -> Router / Relay | **Mode 1 (Serverless)**: Real ARP/DHCP/TCP/UDP stack, real public DNS via Cloudflare DNS-over-HTTPS, multi-tab L2 Ethernet mesh, and `10.13.37.0/24` lab routing.<br>**Mode 2 (Public WSS)**: Zero-install L2 WebSocket bridge.<br>**Mode 3 (`kali-net-relay`)**: Real host OS TCP/UDP/ICMP sockets — genuine port scanning (`SYN+ACK` on open, `RST+ACK` on `ECONNREFUSED`), reverse/bind shells, LAN `192.168.x.x`, local Docker (`Vulhub`/`DVWA`), and remote CTF servers. |
-| **ELF32/ELF64 & Wasm Disassembler (`KaliRE`)** | `kali_sec_wasm.wasm` (Rust Wasm32) | Byte-accurate ELF32/ELF64/Wasm parser, `checksec` (`PT_GNU_STACK`, `ET_DYN`, `PT_GNU_RELRO`, `DT_BIND_NOW`, `__stack_chk_fail`), Shannon entropy, and table-driven **32-bit `x86` + 64-bit `x86_64`** disassembler with `.rodata` string cross-references. |
-| **Live L2 Packet Sniffer (`KaliShark`)** | `eth-dissector.ts` + `KaliShark` | Captures real raw Ethernet II / ARP / IPv4 / ICMP / DHCP / DNS / TCP / HTTP frames flowing across the Linux 6.8 `eth0` NIC in real time. |
-| **Wasm Crypto & WASI Userland** | `kali_sec_wasm.wasm` + `wasm32-wasip1` | Pure-Rust NIST/RFC-verified MD5, MD4/NTLM, SHA-1/256/512, HMAC-SHA256, RC4, XOR brute-forcer, Wasm dictionary/rule hash cracker, and standalone WASI Preview 1 binaries. |
+`KaliAI` runs quantized Large Language Models **100% locally inside the browser tab** utilizing the client machine's GPU via **W3C WebGPU (`navigator.gpu`)**:
+
+| Runtime Backend | Acceleration Path | Model Format & Caching | Best Use Case |
+| :--- | :--- | :--- | :--- |
+| **Engine A: `WebLLM` (`@mlc-ai/web-llm` v0.2.89)** | Apache TVM pre-compiled WGSL GPU Compute Shaders (`shader-f16` auto-detected; seamless fallback to `q4f32_1` on FP32-only GPUs) inside a dedicated Web Worker | MLC 4-bit weights (`SmolLM2-360M`, `Qwen2.5-Coder-0.5B/1.5B/3B`, `Qwen3-0.6B/1.7B`, `DeepSeek-R1-Distill-Qwen-7B`) cached persistently in Browser Cache Storage / IndexedDB | Maximum native WebGPU decode speed (40–110+ tok/s on Apple Silicon M1–M5, NVIDIA RTX, AMD Radeon) |
+| **Engine B: `Wllama v4` (`@wllama/wllama` v4.1.0 / `llama.cpp`)** | Self-hosted `wllama.wasm` (`llama.cpp` WebGPU `n_gpu_layers` hybrid offload + 128-bit Relaxed Wasm SIMD CPU fallback) | **Any standard `.gguf` model** from HuggingFace (`SmolLM2-135M/360M`, `Qwen2.5-Coder-0.5B/1.5B`, `Qwen3-0.6B`) cached in OPFS — **or drag-and-drop any local `.gguf` file from disk!** | Universal compatibility (works even on VMs/browsers without WebGPU) & running custom distilled `.gguf` models locally |
+
+### Deep OS Integrations
+- **Autonomous OS & RE Tool-Calling**: Toggle **`OS Agent Tools`** in `KaliAI` (or pass `ai --tools "..."` in `QTerminal`) so the local model can autonomously invoke `disassemble_binary`, `exec_wasm_shell`, `exec_x86_vm`, `inspect_packets`, `read_vfs_file`, and `write_vfs_file`.
+- **1-Click GPU Decompiler in `KaliRE Binary Lab`**: Open any ELF32/ELF64/Wasm binary in `KaliRE` and click **`Explain with WebGPU AI`** to send `checksec` flags, symbols, `.rodata` strings, and `x86`/`x86_64` disassembly straight to your local GPU LLM.
+- **Streaming `ai` CLI inside `QTerminal`**:
+  ```bash
+  ai --status
+  ai --models
+  ai "解释 ELF checksec 中 NX、PIE 与 Full RELRO 的防护原理"
+  ai --tools "反汇编分析 /opt/samples/vault_auth.elf 并找出认证 token"
+  ```
 
 ---
 
@@ -52,52 +57,27 @@
 
 On **GitHub Pages** (`https://overkazaf.github.io/kali-wasm/`), **Mode 1 (`Wasm NAT`)** and **Mode 2 (`Public WSS`)** work out of the box with zero setup.
 
-To unlock **100% unrestricted TCP, UDP, and ICMP access** to real Internet hosts, remote CTF targets, your local `192.168.x.x` LAN, and local Docker containers (`127.0.0.1`), start the bundled **`kali-net-relay`** sidecar on your machine (zero external npm packages required):
+To unlock **100% unrestricted TCP, UDP, and ICMP access** to real Internet hosts, remote CTF targets, your local `192.168.x.x` LAN, and local Docker containers (`127.0.0.1`), start the bundled **`kali-net-relay`** sidecar on your machine:
 
 ```bash
 # Option A: Zero-dependency Node.js 20+ single-file daemon
 npm run relay
-# (or directly: node tools/kali-net-relay/kali-net-relay.mjs --port 8787)
 
 # Option B: Native high-performance Rust daemon
 npm run relay:rust
 ```
 
-Then:
-- Either connect from **[https://overkazaf.github.io/kali-wasm/](https://overkazaf.github.io/kali-wasm/)** via **Network & Tunnel Hub → Mode 3 (`ws://127.0.0.1:8787/tunnel`)** (supported in Chromium browsers via Private Network Access headers),
-- Or open **`http://127.0.0.1:8787/`** directly (works in all browsers including Safari/Firefox when `dist/` is built).
-
-Inside **`x86 Linux 6.8 VM`** (or a **`+ x86 VM`** tab in `QTerminal`), run real native Linux commands against real targets:
-
-```bash
-# Real Linux 6.8 kernel & CPU info
-uname -a && cat /proc/cpuinfo
-
-# Execute native 32-bit x86 ELF binaries directly on the emulated CPU
-/mnt/samples/crackme_x86.elf 'FLAG{x86_n4t1v3_r1ng0_k3rn3l_2026}'
-checksec /mnt/samples/vault_auth_x86.elf
-
-# Real DNS resolution & real TCP port scanning / banner grabbing
-nslookup github.com
-nmap -sV -p 22,80,443,8787 127.0.0.1
-nmap -sV 10.13.37.10
-curl -i http://example.com/
-```
+Then connect **Network & Tunnel Hub → Mode 3 (`ws://localhost:8787/tunnel`)** (or open `http://localhost:8787/`). Inside **`x86 Linux 6.8 VM`**, `10.0.2.2` / `host.kali.internal` maps to your host machine's `127.0.0.1`, while LAN/Internet IPs connect directly over real host OS sockets.
 
 ---
 
-## Building from Source
+## Building & Testing from Source
 
 ```bash
-# Install Rust targets (Wasm microkernel + WASI + native i686 static Linux ELF)
 rustup target add wasm32-unknown-unknown wasm32-wasip1 i686-unknown-linux-musl
-
-# Install frontend tooling & build everything
 npm install
 npm run build
-
-# Run local dev server
-npm run dev
+npm run test:e2e
 ```
 
 ---

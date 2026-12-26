@@ -1,9 +1,9 @@
 {
   "name": "kali-wasm-os",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
-  "description": "KaliWasm OS — Browser-native Linux 6.8 (v86 Wasm x86 JIT) + Rust WebAssembly Microkernel, WASI Runtime & 3-Mode Real Network Stack",
+  "description": "KaliWasm OS v3.0 — Browser-native Linux 6.8 (v86 Wasm x86 JIT) + Rust WebAssembly Microkernel + In-Browser WebGPU / llama.cpp Local LLM Agent & 3-Mode Network Stack",
   "scripts": {
     "build:wasm": "bash scripts/build-wasm.sh",
     "dev": "vite --host 0.0.0.0 --port 5173",
@@ -13,6 +13,10 @@
     "relay": "node tools/kali-net-relay/kali-net-relay.mjs --port 8787",
     "relay:rust": "cargo run --release --manifest-path tools/kali-net-relay/Cargo.toml -- --port 8787",
     "test:e2e": "./node_modules/.bin/esbuild scripts/verify-v2-e2e.ts --bundle --platform=node --format=esm | node --input-type=module"
+  },
+  "dependencies": {
+    "@mlc-ai/web-llm": "^0.2.89",
+    "@wllama/wllama": "^4.1.0"
   },
   "devDependencies": {
     "typescript": "^5.7.2",

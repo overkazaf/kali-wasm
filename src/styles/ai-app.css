@@ -1,0 +1,1673 @@
+/* ==========================================================================
+   KaliWasm OS — KaliAI WebGPU Local LLM Copilot & Autonomous RE Agent CSS
+   Builds on src/styles/index.css Kali Dark GTK tokens
+   STRICTLY ZERO purple or violet hues anywhere — Kali Blue, Cyan, Emerald, Amber, Crimson
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Root Workbench & Two-Column High-Density Layout
+   -------------------------------------------------------------------------- */
+.kai-root {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--kali-bg-window);
+  color: var(--kali-text-primary);
+  font-family: var(--font-sans);
+  overflow: hidden;
+}
+
+.kai-sidebar {
+  width: 290px;
+  min-width: 290px;
+  max-width: 290px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--kali-bg-base);
+  border-right: 1px solid var(--kali-border-subtle);
+  flex-shrink: 0;
+  z-index: 12;
+  transition: width 150ms ease, min-width 150ms ease, opacity 130ms ease;
+  overflow: hidden;
+}
+
+.kai-root.is-sidebar-collapsed .kai-sidebar {
+  width: 0;
+  min-width: 0;
+  max-width: 0;
+  border-right-color: transparent;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kai-root.is-narrow:not(.is-sidebar-collapsed) .kai-sidebar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  box-shadow: var(--shadow-popover);
+  border-right: 1px solid var(--kali-border-default);
+}
+
+.kai-sidebar-backdrop {
+  display: none;
+}
+
+.kai-root.is-narrow:not(.is-sidebar-collapsed) .kai-sidebar-backdrop {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 9, 15, 0.58);
+  z-index: 11;
+}
+
+.kai-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--kali-bg-window);
+  position: relative;
+}
+
+/* Drag-and-drop .gguf full-window overlay */
+.kai-drop-overlay {
+  position: absolute;
+  inset: 8px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(8, 13, 22, 0.92);
+  border: 2px dashed var(--kali-cyan);
+  border-radius: var(--radius-md);
+  pointer-events: none;
+  text-align: center;
+  padding: 24px;
+}
+
+.kai-drop-overlay[hidden] {
+  display: none !important;
+}
+
+.kai-drop-overlay-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--kali-cyan);
+  letter-spacing: 0.02em;
+}
+
+.kai-drop-overlay-sub {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--kali-text-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   2. Left Sidebar: Hardware WebGPU HUD Card
+   -------------------------------------------------------------------------- */
+.kai-hw-card {
+  padding: 10px 11px;
+  background: linear-gradient(180deg, rgba(19, 27, 42, 0.9) 0%, rgba(12, 16, 24, 0.95) 100%);
+  border-bottom: 1px solid var(--kali-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.kai-hw-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.kai-hw-heading {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--kali-text-muted);
+}
+
+.kai-hw-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--kali-border-subtle);
+  background: var(--kali-bg-surface);
+  color: var(--kali-text-secondary);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.kai-hw-refresh-btn:hover {
+  background: var(--kali-bg-hover);
+  color: var(--kali-cyan);
+  border-color: rgba(24, 196, 230, 0.35);
+}
+
+.kai-tier-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kai-tier-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: 1px solid var(--kali-border-default);
+  background: var(--kali-bg-surface);
+  color: var(--kali-text-secondary);
+}
+
+.kai-tier-pill.tier-fp16 {
+  background: var(--kali-green-dim);
+  border-color: rgba(46, 194, 126, 0.42);
+  color: #4ce09b;
+}
+
+.kai-tier-pill.tier-fp32 {
+  background: var(--kali-cyan-dim);
+  border-color: rgba(24, 196, 230, 0.42);
+  color: var(--kali-cyan);
+}
+
+.kai-tier-pill.tier-simd {
+  background: var(--kali-amber-dim);
+  border-color: rgba(245, 166, 35, 0.42);
+  color: #ffc057;
+}
+
+.kai-tier-pill.tier-cpu {
+  background: var(--kali-red-dim);
+  border-color: rgba(224, 79, 95, 0.4);
+  color: #ff7a88;
+}
+
+.kai-tier-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 7px currentColor;
+  flex-shrink: 0;
+}
+
+.kai-adapter-box {
+  background: rgba(8, 11, 17, 0.68);
+  border: 1px solid var(--kali-border-subtle);
+  border-radius: var(--radius-xs);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.kai-adapter-vendor {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--kali-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kai-adapter-desc {
+  font-size: 10.5px;
+  color: var(--kali-text-secondary);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.kai-cap-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 1px;
+}
+
+.kai-cap-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  background: var(--kali-bg-elevated);
+  color: var(--kali-text-muted);
+  border: 1px solid var(--kali-border-subtle);
+}
+
+.kai-cap-badge.is-on {
+  background: rgba(46, 194, 126, 0.13);
+  color: #4ce09b;
+  border-color: rgba(46, 194, 126, 0.32);
+}
+
+.kai-cap-badge.is-cyan {
+  background: rgba(24, 196, 230, 0.12);
+  color: var(--kali-cyan);
+  border-color: rgba(24, 196, 230, 0.3);
+}
+
+.kai-cap-badge.is-blue {
+  background: rgba(43, 125, 233, 0.14);
+  color: #6babff;
+  border-color: rgba(43, 125, 233, 0.32);
+}
+
+/* Live GPU Speedometer */
+.kai-speedometer {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 0.9fr;
+  gap: 5px;
+}
+
+.kai-speed-cell {
+  background: #070b12;
+  border: 1px solid var(--kali-border-subtle);
+  border-radius: var(--radius-xs);
+  padding: 5px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.kai-speed-cell.is-live {
+  border-color: rgba(24, 196, 230, 0.48);
+  box-shadow: inset 0 0 10px rgba(24, 196, 230, 0.09);
+}
+
+.kai-speed-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--kali-text-muted);
+}
+
+.kai-speed-val {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--kali-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kai-speed-val.val-decode {
+  color: var(--kali-cyan);
+}
+
+.kai-speed-val.val-prefill {
+  color: #6babff;
+}
+
+.kai-speed-val.val-layers {
+  color: #4ce09b;
+}
+
+/* --------------------------------------------------------------------------
+   3. Engine Selector Tabs & Local GGUF Loader Controls
+   -------------------------------------------------------------------------- */
+.kai-engine-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--kali-bg-titlebar);
+  border-bottom: 1px solid var(--kali-border-subtle);
+  flex-shrink: 0;
+}
+
+.kai-engine-tab {
+  padding: 8px 6px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--kali-text-secondary);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.kai-engine-tab:hover {
+  color: var(--kali-text-primary);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.kai-engine-tab.is-active {
+  color: var(--kali-cyan);
+  border-bottom-color: var(--kali-cyan);
+  background: rgba(24, 196, 230, 0.08);
+}
+
+.kai-gguf-panel {
+  padding: 8px 10px;
+  background: rgba(13, 19, 30, 0.9);
+  border-bottom: 1px solid var(--kali-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.kai-gguf-panel[hidden] {
+  display: none !important;
+}
+
+.kai-gguf-upload-btn {
+  width: 100%;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: var(--radius-xs);
+  border: 1px dashed rgba(24, 196, 230, 0.48);
+  background: rgba(24, 196, 230, 0.08);
+  color: var(--kali-cyan);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.kai-gguf-upload-btn:hover:not(:disabled) {
+  background: rgba(24, 196, 230, 0.16);
+  border-color: var(--kali-cyan);
+}
+
+.kai-gguf-upload-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.kai-gguf-layers-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.kai-gguf-layers-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--kali-text-secondary);
+  white-space: nowrap;
+}
+
+.kai-gguf-layers-select {
+  flex: 1;
+  min-width: 0;
+  height: 25px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+}
+
+/* --------------------------------------------------------------------------
+   4. Model Catalog List
+   -------------------------------------------------------------------------- */
+.kai-catalog-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.kai-model-card {
+  background: var(--kali-bg-surface);
+  border: 1px solid var(--kali-border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.kai-model-card:hover {
+  border-color: var(--kali-border-default);
+  background: rgba(23, 31, 46, 0.85);
+}
+
+.kai-model-card.is-active {
+  border-color: rgba(46, 194, 126, 0.52);
+  background: linear-gradient(180deg, rgba(46, 194, 126, 0.09) 0%, rgba(18, 24, 36, 0.96) 100%);
+  box-shadow: inset 0 0 0 1px rgba(46, 194, 126, 0.14);
+}
+
+.kai-model-card.is-loading {
+  border-color: rgba(24, 196, 230, 0.55);
+}
+
+.kai-model-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.kai-model-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--kali-text-primary);
+  line-height: 1.25;
+}
+
+.kai-cached-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  background: var(--kali-green-dim);
+  color: #4ce09b;
+  border: 1px solid rgba(46, 194, 126, 0.35);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.kai-model-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.kai-model-stat {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--kali-text-secondary);
+  background: rgba(8, 11, 17, 0.58);
+  border: 1px solid var(--kali-border-subtle);
+  border-radius: 3px;
+  padding: 1px 5px;
+}
+
+.kai-model-stat-quant {
+  color: #6babff;
+  background: rgba(43, 125, 233, 0.14);
+  border-color: rgba(43, 125, 233, 0.3);
+  font-weight: 600;
+}
+
+.kai-model-stat-tools {
+  color: var(--kali-cyan);
+  background: rgba(24, 196, 230, 0.11);
+  border-color: rgba(24, 196, 230, 0.28);
+}
+
+.kai-model-rec {
+  font-size: 10.8px;
+  color: var(--kali-text-muted);
+  line-height: 1.32;
+}
+
+.kai-model-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 1px;
+}
+
+.kai-load-btn {
+  width: 100%;
+  height: 25px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.kai-load-btn.is-loaded {
+  background: rgba(46, 194, 126, 0.18);
+  border-color: rgba(46, 194, 126, 0.48);
+  color: #4ce09b;
+}
+
+.kai-catalog-empty {
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--kali-text-muted);
+  border: 1px dashed var(--kali-border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+/* --------------------------------------------------------------------------
+   5. Live Progress Drawer & Sidebar Footer
+   -------------------------------------------------------------------------- */
+.kai-progress-drawer {
+  padding: 8px 10px;
+  background: #090e17;
+  border-top: 1px solid rgba(24, 196, 230, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.kai-progress-drawer[hidden] {
+  display: none !important;
+}
+
+.kai-progress-drawer.is-error {
+  border-top-color: rgba(224, 79, 95, 0.45);
+  background: rgba(32, 12, 17, 0.85);
+}
+
+.kai-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.kai-progress-stage {
+  color: var(--kali-cyan);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kai-progress-drawer.is-error .kai-progress-stage {
+  color: #ff7a88;
+}
+
+.kai-progress-pct {
+  color: var(--kali-text-primary);
+  font-weight: 700;
+}
+
+.kai-progress-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(148, 173, 209, 0.14);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.kai-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--kali-blue) 0%, var(--kali-cyan) 100%);
+  transition: width 140ms ease;
+  position: relative;
+}
+
+.kai-progress-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: kaiProgressShimmer 1.35s linear infinite;
+}
+
+@keyframes kaiProgressShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.kai-progress-text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--kali-text-secondary);
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.kai-sidebar-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--kali-bg-titlebar);
+  border-top: 1px solid var(--kali-border-subtle);
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   6. Right Main Pane: Top Action Toolbar
+   -------------------------------------------------------------------------- */
+.kai-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  background: var(--kali-bg-surface);
+  border-bottom: 1px solid var(--kali-border-subtle);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.kai-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.kai-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.kai-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--kali-border-default);
+  background: var(--kali-bg-elevated);
+  color: var(--kali-text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.kai-icon-btn:hover {
+  background: var(--kali-bg-hover);
+  color: var(--kali-text-primary);
+}
+
+.kai-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--radius-xs);
+  background: var(--kali-bg-abyss);
+  border: 1px solid var(--kali-border-default);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--kali-text-secondary);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.kai-status-pill.state-ready {
+  border-color: rgba(46, 194, 126, 0.42);
+  color: #d6f7e7;
+}
+
+.kai-status-pill.state-busy {
+  border-color: rgba(24, 196, 230, 0.45);
+  color: var(--kali-cyan);
+}
+
+.kai-status-pill.state-error {
+  border-color: rgba(224, 79, 95, 0.5);
+  color: #ff8592;
+}
+
+.kai-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--kali-text-muted);
+  flex-shrink: 0;
+}
+
+.kai-status-pill.state-ready .kai-status-dot {
+  background: var(--kali-green);
+  box-shadow: 0 0 7px var(--kali-green);
+}
+
+.kai-status-pill.state-busy .kai-status-dot {
+  background: var(--kali-cyan);
+  box-shadow: 0 0 8px var(--kali-cyan);
+  animation: kaiPulseDot 1.05s ease-in-out infinite;
+}
+
+.kai-status-pill.state-error .kai-status-dot {
+  background: var(--kali-red);
+  box-shadow: 0 0 7px var(--kali-red);
+}
+
+.kai-status-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes kaiPulseDot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(0.84);
+  }
+}
+
+/* OS Agent Tools Toggle Switch */
+.kai-tools-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--kali-border-default);
+  background: var(--kali-bg-elevated);
+  color: var(--kali-text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.kai-tools-switch:hover {
+  background: var(--kali-bg-hover);
+}
+
+.kai-tools-switch.is-enabled {
+  background: rgba(24, 196, 230, 0.13);
+  border-color: rgba(24, 196, 230, 0.45);
+  color: var(--kali-cyan);
+}
+
+.kai-tools-checkbox {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.kai-tools-track {
+  position: relative;
+  width: 26px;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(148, 173, 209, 0.24);
+  transition: background 130ms ease;
+  flex-shrink: 0;
+}
+
+.kai-tools-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--kali-text-secondary);
+  transition: transform 130ms ease, background 130ms ease;
+}
+
+.kai-tools-switch.is-enabled .kai-tools-track {
+  background: rgba(24, 196, 230, 0.35);
+}
+
+.kai-tools-switch.is-enabled .kai-tools-thumb {
+  transform: translateX(12px);
+  background: var(--kali-cyan);
+  box-shadow: 0 0 6px var(--kali-cyan);
+}
+
+/* --------------------------------------------------------------------------
+   7. Chat Viewport, Welcome Hero & 1-Click Starter Missions
+   -------------------------------------------------------------------------- */
+.kai-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kai-welcome {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 8px 4px;
+}
+
+.kai-welcome-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(19, 29, 46, 0.94) 0%, rgba(11, 17, 27, 0.97) 100%);
+  border: 1px solid rgba(43, 125, 233, 0.28);
+}
+
+.kai-welcome-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+}
+
+.kai-welcome-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.kai-welcome-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.kai-welcome-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kai-welcome-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--kali-text-primary);
+}
+
+.kai-welcome-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--kali-text-secondary);
+  line-height: 1.48;
+}
+
+.kai-tools-roster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 3px;
+}
+
+.kai-tool-chip {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(8, 11, 17, 0.72);
+  border: 1px solid var(--kali-border-subtle);
+  color: #6babff;
+}
+
+.kai-mission-heading {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--kali-text-muted);
+}
+
+.kai-mission-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+@media (max-width: 680px) {
+  .kai-mission-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kai-mission-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 11px 12px;
+  text-align: left;
+  border-radius: var(--radius-sm);
+  background: var(--kali-bg-surface);
+  border: 1px solid var(--kali-border-subtle);
+  color: var(--kali-text-primary);
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, transform 100ms ease;
+}
+
+.kai-mission-card:hover {
+  background: var(--kali-bg-elevated);
+  border-color: rgba(24, 196, 230, 0.42);
+  transform: translateY(-1px);
+}
+
+.kai-mission-tag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--kali-cyan);
+}
+
+.kai-mission-title {
+  font-size: 12.2px;
+  font-weight: 700;
+  color: var(--kali-text-primary);
+  line-height: 1.3;
+}
+
+.kai-mission-sub {
+  font-size: 11px;
+  color: var(--kali-text-secondary);
+  line-height: 1.35;
+}
+
+/* Compact Quick-Mission Strip above Composer during active chat */
+.kai-quick-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: rgba(12, 16, 24, 0.78);
+  border-top: 1px solid var(--kali-border-subtle);
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.kai-quick-strip[hidden] {
+  display: none !important;
+}
+
+.kai-quick-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--kali-text-muted);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.kai-quick-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--kali-border-subtle);
+  background: var(--kali-bg-surface);
+  color: var(--kali-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.kai-quick-chip:hover:not(:disabled) {
+  background: var(--kali-bg-hover);
+  color: var(--kali-cyan);
+  border-color: rgba(24, 196, 230, 0.38);
+}
+
+/* --------------------------------------------------------------------------
+   8. Chat Message Cards, Agent Tool Traces, <think> & Code Blocks
+   -------------------------------------------------------------------------- */
+.kai-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px 13px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--kali-border-subtle);
+  background: var(--kali-bg-surface);
+}
+
+.kai-msg-user {
+  align-self: flex-end;
+  max-width: 88%;
+  background: linear-gradient(180deg, rgba(29, 57, 98, 0.42) 0%, rgba(19, 32, 54, 0.56) 100%);
+  border-color: rgba(43, 125, 233, 0.36);
+}
+
+.kai-msg-assistant {
+  align-self: stretch;
+  background: var(--kali-bg-surface);
+  border-color: var(--kali-border-subtle);
+}
+
+.kai-msg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.kai-msg-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--kali-text-primary);
+}
+
+.kai-msg-user .kai-msg-author {
+  color: #7ec0ff;
+}
+
+.kai-msg-assistant .kai-msg-author {
+  color: var(--kali-cyan);
+}
+
+.kai-msg-model-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(8, 11, 17, 0.6);
+  border: 1px solid var(--kali-border-subtle);
+  color: var(--kali-text-secondary);
+}
+
+.kai-msg-time {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--kali-text-muted);
+}
+
+/* Inline Auto-Load Notice inside Assistant Turn */
+.kai-autoload-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  background: rgba(8, 13, 21, 0.85);
+  border: 1px solid rgba(24, 196, 230, 0.32);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--kali-cyan);
+}
+
+.kai-autoload-banner[hidden] {
+  display: none !important;
+}
+
+.kai-autoload-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(148, 173, 209, 0.14);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.kai-autoload-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--kali-blue) 0%, var(--kali-cyan) 100%);
+  transition: width 120ms ease;
+}
+
+/* Live OS Agent Tool Trace Cards */
+.kai-tool-traces {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kai-tool-traces:empty {
+  display: none;
+}
+
+.kai-tool-trace {
+  background: #070b12;
+  border: 1px solid rgba(24, 196, 230, 0.3);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  overflow: hidden;
+}
+
+.kai-tool-trace.is-done.is-ok {
+  border-color: rgba(46, 194, 126, 0.34);
+}
+
+.kai-tool-trace.is-done.is-err {
+  border-color: rgba(224, 79, 95, 0.45);
+}
+
+.kai-tool-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  cursor: pointer;
+  user-select: none;
+  background: rgba(14, 21, 34, 0.72);
+}
+
+.kai-tool-summary::-webkit-details-marker {
+  display: none;
+}
+
+.kai-tool-summary:hover {
+  background: rgba(23, 34, 53, 0.85);
+}
+
+.kai-tool-sig {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.kai-tool-badge {
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 9.5px;
+  font-weight: 700;
+  background: rgba(24, 196, 230, 0.16);
+  color: var(--kali-cyan);
+  border: 1px solid rgba(24, 196, 230, 0.35);
+  flex-shrink: 0;
+}
+
+.kai-tool-call-text {
+  color: var(--kali-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kai-tool-result-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.kai-tool-status-running {
+  color: var(--kali-cyan);
+}
+
+.kai-tool-status-ok {
+  color: #4ce09b;
+}
+
+.kai-tool-status-err {
+  color: #ff7a88;
+}
+
+.kai-tool-chevron {
+  color: var(--kali-text-muted);
+  font-size: 10px;
+  transition: transform 120ms ease;
+}
+
+.kai-tool-trace[open] .kai-tool-chevron {
+  transform: rotate(90deg);
+}
+
+.kai-tool-body {
+  padding: 8px 10px;
+  border-top: 1px solid var(--kali-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  user-select: text;
+}
+
+.kai-tool-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--kali-text-muted);
+}
+
+.kai-tool-pre {
+  margin: 0;
+  padding: 7px 8px;
+  background: rgba(12, 17, 27, 0.9);
+  border: 1px solid var(--kali-border-subtle);
+  border-radius: 3px;
+  color: #c9d8ec;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.42;
+  max-height: 220px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Collapsible <think>...</think> Reasoning Block (Kali Cyan / Steel Slate — Zero Purple!) */
+.kai-think-block {
+  margin: 4px 0 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(56, 152, 236, 0.28);
+  background: rgba(9, 15, 25, 0.78);
+  overflow: hidden;
+}
+
+.kai-think-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #7eb8ff;
+  background: rgba(20, 33, 52, 0.55);
+  user-select: none;
+}
+
+.kai-think-summary::-webkit-details-marker {
+  display: none;
+}
+
+.kai-think-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #58a6ff;
+  flex-shrink: 0;
+}
+
+.kai-think-dot.is-streaming {
+  background: var(--kali-cyan);
+  box-shadow: 0 0 7px var(--kali-cyan);
+  animation: kaiPulseDot 1s ease-in-out infinite;
+}
+
+.kai-think-tag {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--kali-text-muted);
+}
+
+.kai-think-body {
+  padding: 8px 11px;
+  border-top: 1px solid var(--kali-border-subtle);
+  font-size: 11.8px;
+  color: var(--kali-text-secondary);
+  line-height: 1.48;
+}
+
+/* Rich Markdown Content */
+.kai-msg-body {
+  font-size: 12.8px;
+  line-height: 1.54;
+  color: var(--kali-text-primary);
+  user-select: text;
+  word-break: break-word;
+}
+
+.kai-msg-user .kai-msg-body {
+  white-space: pre-wrap;
+}
+
+.kai-md-p {
+  margin: 0 0 8px;
+}
+
+.kai-md-p:last-child {
+  margin-bottom: 0;
+}
+
+.kai-md-h1,
+.kai-md-h2,
+.kai-md-h3,
+.kai-md-h4 {
+  margin: 10px 0 6px;
+  font-weight: 700;
+  color: #e9f1fc;
+  line-height: 1.3;
+}
+
+.kai-md-h1:first-child,
+.kai-md-h2:first-child,
+.kai-md-h3:first-child,
+.kai-md-h4:first-child {
+  margin-top: 0;
+}
+
+.kai-md-h1 {
+  font-size: 15.5px;
+  border-bottom: 1px solid var(--kali-border-subtle);
+  padding-bottom: 4px;
+}
+
+.kai-md-h2 {
+  font-size: 14px;
+  color: #8cc2ff;
+}
+
+.kai-md-h3 {
+  font-size: 13px;
+  color: var(--kali-cyan);
+}
+
+.kai-md-h4 {
+  font-size: 12.5px;
+  color: var(--kali-text-primary);
+}
+
+.kai-md-ul,
+.kai-md-ol {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+}
+
+.kai-md-ul li,
+.kai-md-ol li {
+  margin-bottom: 3px;
+}
+
+.kai-md-quote {
+  margin: 6px 0 8px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--kali-cyan);
+  background: rgba(24, 196, 230, 0.06);
+  color: var(--kali-text-secondary);
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+}
+
+.kai-md-hr {
+  border: 0;
+  border-top: 1px solid var(--kali-border-subtle);
+  margin: 10px 0;
+}
+
+.kai-md-table-wrap {
+  margin: 8px 0;
+  overflow-x: auto;
+  border: 1px solid var(--kali-border-default);
+  border-radius: var(--radius-xs);
+}
+
+.kai-inline-code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(8, 12, 20, 0.82);
+  border: 1px solid rgba(148, 173, 209, 0.18);
+  color: #79c8ff;
+}
+
+/* Fenced Code Blocks with Copy & Run in QTerminal */
+.kai-code-block {
+  margin: 8px 0;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--kali-border-default);
+  background: #070b12;
+  overflow: hidden;
+}
+
+.kai-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 9px;
+  background: #0e1523;
+  border-bottom: 1px solid var(--kali-border-subtle);
+}
+
+.kai-code-lang {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--kali-text-secondary);
+}
+
+.kai-code-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.kai-code-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 3px;
+  border: 1px solid var(--kali-border-default);
+  background: var(--kali-bg-elevated);
+  color: var(--kali-text-secondary);
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.kai-code-btn:hover {
+  background: var(--kali-bg-hover);
+  color: var(--kali-text-primary);
+}
+
+.kai-code-btn-run {
+  background: rgba(24, 196, 230, 0.12);
+  border-color: rgba(24, 196, 230, 0.36);
+  color: var(--kali-cyan);
+}
+
+.kai-code-btn-run:hover {
+  background: rgba(24, 196, 230, 0.22);
+  border-color: var(--kali-cyan);
+  color: #e6fbff;
+}
+
+.kai-code-pre {
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 11.8px;
+  line-height: 1.48;
+  color: #dce7f7;
+}
+
+.kai-stream-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 13px;
+  margin-left: 3px;
+  vertical-align: text-bottom;
+  background: var(--kali-cyan);
+  border-radius: 1px;
+  animation: kaiPulseDot 0.9s steps(2, start) infinite;
+}
+
+.kai-msg-error {
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--kali-red-dim);
+  border: 1px solid rgba(224, 79, 95, 0.42);
+  color: #ff8e9a;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+/* Per-Message Footer Telemetry */
+.kai-msg-telemetry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(148, 173, 209, 0.08);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--kali-text-muted);
+}
+
+.kai-msg-telemetry-speed {
+  color: #4ce09b;
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   9. Composer & Attached Deep-Link Context Strip
+   -------------------------------------------------------------------------- */
+.kai-composer-wrap {
+  background: var(--kali-bg-surface);
+  border-top: 1px solid var(--kali-border-subtle);
+  padding: 9px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.kai-context-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 9px;
+  border-radius: var(--radius-xs);
+  background: rgba(43, 125, 233, 0.14);
+  border: 1px solid rgba(43, 125, 233, 0.36);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #8cc2ff;
+}
+
+.kai-context-banner[hidden] {
+  display: none !important;
+}
+
+.kai-context-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kai-context-clear {
+  background: transparent;
+  border: none;
+  color: var(--kali-text-secondary);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 0 4px;
+}
+
+.kai-context-clear:hover {
+  color: #ff7a88;
+}
+
+.kai-composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.kai-composer-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  max-height: 136px;
+  resize: none;
+  padding: 8px 10px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 1.44;
+  border-radius: var(--radius-sm);
+}
+
+.kai-send-btn {
+  height: 40px;
+  padding: 0 15px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.kai-composer-hints {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--kali-text-muted);
+}
