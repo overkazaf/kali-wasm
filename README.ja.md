@@ -12,7 +12,7 @@
 
 [English](./README.md) · [简体中文](./README.zh-CN.md) · **日本語** · [한국어](./README.ko.md)
 
-[**🚀 Live OS を起動 (`overkazaf.github.io/kali-wasm`)**](https://overkazaf.github.io/kali-wasm/) · [ビジュアルツアー](#-ビジュアルツアー) · [クイックスタート](#-60秒クイックスタート) · [ネイティブ実行 vs 仮想化](#-技術的透明性-実機ネイティブ実行-vs-ブラウザ仮想化) · [ローカル WebGPU AI](#-ブラウザ内ローカル-webgpu-ai-kaliai) · [ネットワークスタック](#-3モード-ネットワークスタック--ホストリレー)
+[**🚀 Live OS を起動 (`overkazaf.github.io/kali-wasm`)**](https://overkazaf.github.io/kali-wasm/) · [🎬 ライブ操作デモ](#-ライブ操作デモ) · [ビジュアルツアー](#-ビジュアルツアー) · [クイックスタート](#-60秒クイックスタート) · [ネイティブ実行 vs 仮想化](#-技術的透明性-実機ネイティブ実行-vs-ブラウザ仮想化) · [ローカル WebGPU AI](#-ブラウザ内ローカル-webgpu-ai-kaliai) · [ネットワークスタック](#-3モード-ネットワークスタック--ホストリレー)
 
 <br />
 
@@ -33,6 +33,40 @@
 | **⚡ Engine 1: `Rust Wasm + WASI`** | `wasm32-unknown-unknown` + `wasm32-wasip1` | **`< 100 ms`** | 即時起動の POSIX VFS（IndexedDB 永続化対応）、75種以上のコア＆セキュリティ CLI ユーティリティ、`ELF32/ELF64` `x86/x86_64` 逆アセンブラ、`checksec`、高速 Pure-Rust 製 `Hashcat` 暗号クラッカー |
 | **🐧 Engine 2: `Ring-0 x86 Linux 6.8.12 VM (v86 JIT)`** | `v86` Wasm JIT + **`Linux 6.8.12 i686`** | **`~3.7 s`** | 本物の Ring-0 Linux カーネル上で静的リンク済み `i686-linux-musl` ELF バイナリ（`nmap`、`curl`、`nc`、`redis-cli`、`readelf`、`busybox`）を実行。実カーネル `AF_INET` ソケットおよび **`Virtio-9P` (`/mnt`)** リアルタイムファイル共有に対応 |
 | **🧠 Engine 3: ローカル WebGPU AI** | `WebLLM` (TVM WGSL) + `Wllama v4` (`llama.cpp` GGUF) | **オンデマンド** | 100% ブラウザ内 GPU/SIMD LLM 推論、ローカル `.gguf` ファイルのドラッグ＆ドロップ読み込み、`KaliRE` ワンクリック逆コンパイル解析、ストリーミング `ai` CLI、および **6種の自律型 OS エージェントツール** |
+
+---
+
+## 🎬 ライブ操作デモ
+
+稼働中のブラウザ OS から直接録画したインタラクティブな実機操作スクリーンキャストです。
+
+<details open>
+  <summary><b>1. デスクトップ起動、Whisker Menu（<code>01–10</code>）、サイバーレンジ調査 &amp; <code>Kali-Undercover</code> 偽装モード</b></summary>
+  <br />
+  <img src="./docs/demos/01-desktop-terminal-undercover.gif" alt="KaliWasm Desktop Boot, Whisker Menu, QTerminal nmap Recon and Kali-Undercover Mode" width="100%" />
+  <p><sub>Xfce 4.18 デスクトップへのブート、Kali の <code>01–10</code> セキュリティツールカテゴリの閲覧、<code>QTerminal</code> での <code>nmap -sV</code> による <code>10.13.37.0/24</code> スキャン、およびワンクリックで Windows 風デスクトップへ切り替える <b>Kali-Undercover</b> 偽装モードの動作。</sub></p>
+</details>
+
+<details open>
+  <summary><b>2. Ring-0 <code>x86</code> Linux 6.8.12 VM 起動、ネイティブ <code>i686</code> ELF 実行 &amp; <code>Virtio-9P</code> リアルタイムファイル同期</b></summary>
+  <br />
+  <img src="./docs/demos/02-x86-vm-native-elf-9p.gif" alt="Real Ring-0 x86 Linux 6.8.12 VM executing native i686 ELF and syncing files via Virtio-9P" width="100%" />
+  <p><sub><code>v86</code> Wasm JIT 上で本物の <code>Linux 6.8.12 i686</code> を起動し、Wasm デスクトップ側で作成したファイルを <code>Virtio-9P</code>（<code>/mnt/desktop</code>）経由でカーネル間へ瞬時に同期したうえで、ネイティブ <code>i686</code> ELF32 バイナリを実行。</sub></p>
+</details>
+
+<details open>
+  <summary><b>3. <code>KaliRE</code> <code>ELF64 x86_64</code> 逆アセンブル &amp; ワンクリック・ブラウザ内ローカル AI 逆コンパイル（<code>KaliAI</code>）</b></summary>
+  <br />
+  <img src="./docs/demos/03-kalire-disasm-ai-audit.gif" alt="KaliRE ELF64 x86_64 Disassembly and 1-Click Local AI Decompilation" width="100%" />
+  <p><sub><code>/opt/samples/vault_auth.elf</code> のセクション構造、シャノンエントロピー、文字列、および <code>verify_access_token</code> 関数の逆アセンブル結果を検査し、<b>⚡ Explain with WebGPU AI</b> のクリックで 100% オンデバイスのリアルタイム推論ストリーミングを実行。</sub></p>
+</details>
+
+<details open>
+  <summary><b>4. ライブ Layer-2 パケットキャプチャ（<code>KaliShark</code>）&amp; 600,000+ H/s Pure-Rust Wasm ハッシュ解析（<code>KaliCrypt</code>）</b></summary>
+  <br />
+  <img src="./docs/demos/04-kalishark-kalicrypt-live.gif" alt="KaliShark live packet sniffer and KaliCrypt Rust Wasm hash cracker" width="100%" />
+  <p><sub><code>eth0</code> を流れるスキャンフレームをライブキャプチャして TCP ストリームをフィルタリングし、Ethernet/IPv4/TCP ヘッダと 16進ダンプを検査するとともに、Pure-Rust WebAssembly で MD5/SHA-256 ハッシュをミリ秒未満で一括クラック。</sub></p>
+</details>
 
 ---
 
@@ -220,7 +254,9 @@ kali-wasm/
 ├── tools/
 │   └── kali-net-relay/     # 依存ゼロの Node.js 版 & ネイティブ Rust 版 TCP/UDP/ICMP WebSocket トンネルデーモン
 ├── public/                 # コンパイル済み .wasm バイナリ、Linux 6.8.12 bzImage、i686 ELF & 解析用サンプルバイナリ
-└── docs/screenshots/       # KaliWasm OS 実稼働環境の高解像度スクリーンショット
+└── docs/
+    ├── demos/              # 実機操作を録画したアニメーション GIF ライブスクリーンキャスト
+    └── screenshots/        # KaliWasm OS 実稼働環境の高解像度スクリーンショット
 ```
 
 ---

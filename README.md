@@ -12,7 +12,7 @@
 
 **English** · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md)
 
-[**🚀 Launch Live OS (`overkazaf.github.io/kali-wasm`)**](https://overkazaf.github.io/kali-wasm/) · [Visual Tour](#-visual-tour) · [Quick Start](#-60-second-quick-start) · [What's Real vs. Virtualized](#-engineering-transparency-native-vs-virtualized) · [Local WebGPU AI](#-in-browser-local-webgpu-ai-kaliai) · [Real Networking](#-3-mode-network-stack--unrestricted-relay)
+[**🚀 Launch Live OS (`overkazaf.github.io/kali-wasm`)**](https://overkazaf.github.io/kali-wasm/) · [🎬 Live Demos](#-live-operation-demos) · [Visual Tour](#-visual-tour) · [Quick Start](#-60-second-quick-start) · [What's Real vs. Virtualized](#-engineering-transparency-native-vs-virtualized) · [Local WebGPU AI](#-in-browser-local-webgpu-ai-kaliai) · [Real Networking](#-3-mode-network-stack--unrestricted-relay)
 
 <br />
 
@@ -33,6 +33,40 @@ Most "browser OS" demos are either static terminal mockups or slow full-system e
 | **⚡ Engine 1: Rust Wasm + WASI** | `wasm32-unknown-unknown` + `wasm32-wasip1` | **`< 100 ms`** | Instant POSIX VFS (with IndexedDB persistence), 75+ core & security CLI utilities, `ELF32/ELF64` `x86/x86_64` disassembler, `checksec`, and high-speed pure-Rust `Hashcat` crypto cracking |
 | **🐧 Engine 2: Ring-0 `x86` Linux VM** | `v86` Wasm JIT + **`Linux 6.8.12 i686`** | **`~3.7 s`** | Genuine Ring-0 Linux kernel executing static `i686-linux-musl` ELF binaries (`nmap`, `curl`, `nc`, `redis-cli`, `readelf`, `busybox`), real `AF_INET` sockets, and live **`Virtio-9P` (`/mnt`)** file sharing |
 | **🧠 Engine 3: Local WebGPU AI** | `WebLLM` (TVM WGSL) + `Wllama v4` (`llama.cpp`) | **On-Demand** | 100% in-browser GPU/SIMD LLM inference, drag-and-drop local `.gguf` support, 1-click `KaliRE` binary decompilation, streaming `ai` CLI, and **6 autonomous OS Agent tools** |
+
+---
+
+## 🎬 Live Operation Demos
+
+Real interactive screencasts recorded directly from the running browser OS:
+
+<details open>
+  <summary><b>1. Desktop Boot, Whisker Menu (<code>01–10</code>), Live Cyber Range Recon &amp; <code>Kali-Undercover</code> Disguise</b></summary>
+  <br />
+  <img src="./docs/demos/01-desktop-terminal-undercover.gif" alt="KaliWasm Desktop Boot, Whisker Menu, QTerminal nmap Recon and Kali-Undercover Mode" width="100%" />
+  <p><sub>Booting into Xfce 4.18, browsing Kali's <code>01–10</code> security tool categories, scanning <code>10.13.37.0/24</code> via <code>nmap -sV</code> in <code>QTerminal</code>, and toggling 1-click <b>Kali-Undercover</b> Windows desktop disguise mode.</sub></p>
+</details>
+
+<details open>
+  <summary><b>2. Ring-0 <code>x86</code> Linux 6.8.12 VM Boot, Native <code>i686</code> ELF Execution &amp; Live <code>Virtio-9P</code> File Sync</b></summary>
+  <br />
+  <img src="./docs/demos/02-x86-vm-native-elf-9p.gif" alt="Real Ring-0 x86 Linux 6.8.12 VM executing native i686 ELF and syncing files via Virtio-9P" width="100%" />
+  <p><sub>Booting real <code>Linux 6.8.12 i686</code> via <code>v86</code> Wasm JIT, writing a file on the Wasm desktop, syncing it instantaneously across kernels via <code>Virtio-9P</code> (<code>/mnt/desktop</code>), and running a native <code>i686</code> ELF32 binary.</sub></p>
+</details>
+
+<details open>
+  <summary><b>3. <code>KaliRE</code> <code>ELF64 x86_64</code> Disassembly &amp; 1-Click Local In-Browser AI Decompilation (<code>KaliAI</code>)</b></summary>
+  <br />
+  <img src="./docs/demos/03-kalire-disasm-ai-audit.gif" alt="KaliRE ELF64 x86_64 Disassembly and 1-Click Local AI Decompilation" width="100%" />
+  <p><sub>Auditing <code>/opt/samples/vault_auth.elf</code> sections, Shannon entropy, strings, and <code>verify_access_token</code> disassembly, then clicking <b>⚡ Explain with WebGPU AI</b> for live 100% on-device token streaming.</sub></p>
+</details>
+
+<details open>
+  <summary><b>4. Live Layer-2 Packet Capture (<code>KaliShark</code>) &amp; 600,000+ H/s Pure-Rust Wasm Cracking (<code>KaliCrypt</code>)</b></summary>
+  <br />
+  <img src="./docs/demos/04-kalishark-kalicrypt-live.gif" alt="KaliShark live packet sniffer and KaliCrypt Rust Wasm hash cracker" width="100%" />
+  <p><sub>Capturing live <code>eth0</code> recon frames, filtering TCP streams to inspect Ethernet/IPv4/TCP headers + hex bytes, and batch-cracking MD5/SHA-256 hashes in sub-millisecond pure-Rust WebAssembly.</sub></p>
+</details>
 
 ---
 
@@ -215,7 +249,9 @@ kali-wasm/
 ├── tools/
 │   └── kali-net-relay/     # Zero-dependency Node.js & native Rust TCP/UDP/ICMP WebSocket tunnel daemons
 ├── public/                 # Compiled .wasm binaries, Linux 6.8.12 bzImage, i686 ELFs & sample binaries
-└── docs/screenshots/       # High-resolution captures of the live KaliWasm OS environment
+└── docs/
+    ├── demos/              # Interactive live GIF screencasts of common KaliWasm OS workflows
+    └── screenshots/        # High-resolution static captures of the live KaliWasm OS environment
 ```
 
 ---

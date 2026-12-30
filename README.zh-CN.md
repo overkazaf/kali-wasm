@@ -12,7 +12,7 @@
 
 [English](./README.md) · **简体中文** · [日本語](./README.ja.md) · [한국어](./README.ko.md)
 
-[**🚀 立即在线启动 (`overkazaf.github.io/kali-wasm`)**](https://overkazaf.github.io/kali-wasm/) · [界面实拍](#-界面实拍与核心工具) · [60 秒上手](#-60-秒快速上手) · [原生执行 vs 沙箱对比](#-工程透明度哪些是真实原生执行) · [本地 WebGPU 大模型](#-浏览器本地-webgpu-大模型-kaliai) · [真实网络隧道](#-三模网络栈与全端口真实网络-kali-net-relay)
+[**🚀 立即在线启动 (`overkazaf.github.io/kali-wasm`)**](https://overkazaf.github.io/kali-wasm/) · [🎬 实机操作录屏](#-实机操作录屏演示) · [界面实拍](#-界面实拍与核心工具) · [60 秒上手](#-60-秒快速上手) · [原生执行 vs 沙箱对比](#-工程透明度哪些是真实原生执行) · [本地 WebGPU 大模型](#-浏览器本地-webgpu-大模型-kaliai) · [真实网络隧道](#-三模网络栈与全端口真实网络-kali-net-relay)
 
 <br />
 
@@ -33,6 +33,40 @@
 | **⚡ 引擎一：Rust Wasm + WASI 微内核** | `wasm32-unknown-unknown` + `wasm32-wasip1` | **`< 100 ms`** | 瞬时启动的 POSIX 虚拟文件系统（支持 IndexedDB 持久化）、75+ 系统与安全 CLI 工具、`ELF32/ELF64` `x86/x86_64` 反汇编器、`checksec` 以及纯 Rust 高速 `Hashcat` 哈希破解引擎 |
 | **🐧 引擎二：Ring-0 `x86` Linux 6.8 虚拟机** | `v86` Wasm JIT + **`Linux 6.8.12 i686`** | **`~3.7 s`** | 真实引导 Ring-0 Linux 6.8 内核，直接运行静态编译的 `i686-linux-musl` 原生 ELF 程序（`nmap`、`curl`、`nc`、`redis-cli`、`readelf`、`busybox`），具备内核 `AF_INET` 协议栈与 **`Virtio-9P` (`/mnt`)** 双向实时文件共享 |
 | **🧠 引擎三：本地 WebGPU 大模型 Agent** | `WebLLM` (TVM WGSL) + `Wllama v4` (`llama.cpp`) | **按需加载** | 100% 浏览器本地显卡/SIMD 推理，支持直接拖拽本地 `.gguf` 模型文件、`KaliRE` 一键 AI 反编译分析、`QTerminal` 流式 `ai` 命令，以及 **6 个自主操作系统 Agent 工具** |
+
+---
+
+## 🎬 实机操作录屏演示
+
+以下四段交互动图均由浏览器真实运行环境实机录制：
+
+<details open>
+  <summary><b>1. 系统引导、Whisker 十大安全菜单、终端靶场扫描与 <code>Kali-Undercover</code> 一键伪装模式</b></summary>
+  <br />
+  <img src="./docs/demos/01-desktop-terminal-undercover.gif" alt="KaliWasm 系统引导、Whisker 菜单、QTerminal 扫描与 Kali-Undercover 伪装模式演示" width="100%" />
+  <p><sub>从 GRUB 引导进入 Xfce 4.18 暗色桌面，切换浏览 <code>01–10</code> 安全工具分类，在 <code>QTerminal</code> 执行 <code>nmap -sV 10.13.37.0/24</code> 扫描靶场，并一键切换 <b>Kali-Undercover</b> 办公桌面伪装模式。</sub></p>
+</details>
+
+<details open>
+  <summary><b>2. Ring-0 <code>x86</code> Linux 6.8.12 虚拟机引导、原生 <code>i686</code> ELF 执行与 <code>Virtio-9P</code> 跨内核实时同步</b></summary>
+  <br />
+  <img src="./docs/demos/02-x86-vm-native-elf-9p.gif" alt="Ring-0 x86 Linux 6.8.12 虚拟机运行原生 ELF 与 Virtio-9P 跨内核文件同步演示" width="100%" />
+  <p><sub>左右分屏：在右侧 Wasm 桌面终端写入文件，点击 <code>Virtio-9P</code> 同步后，立即在左侧真实 <code>Linux 6.8.12 i686</code> 内核中读取共享文件 <code>/mnt/desktop/bridge.txt</code> 并运行原生 <code>i686</code> ELF 程序。</sub></p>
+</details>
+
+<details open>
+  <summary><b>3. <code>KaliRE</code> <code>ELF64 x86_64</code> 二进制反汇编与一键调用本地大模型流式逆向解读 (<code>KaliAI</code>)</b></summary>
+  <br />
+  <img src="./docs/demos/03-kalire-disasm-ai-audit.gif" alt="KaliRE ELF64 反汇编与一键本地大模型逆向解读演示" width="100%" />
+  <p><sub>在 <code>KaliRE</code> 中审计 <code>/opt/samples/vault_auth.elf</code> 的节头信息熵、字符串表与 <code>verify_access_token</code> 函数汇编，点击 <b>⚡ Explain with WebGPU AI</b> 触发 100% 浏览器本地大模型实时流式输出分析步骤。</sub></p>
+</details>
+
+<details open>
+  <summary><b>4. <code>KaliShark</code> 实时二层以太网抓包过滤与 <code>KaliCrypt</code> 纯 Rust Wasm 极速哈希爆破</b></summary>
+  <br />
+  <img src="./docs/demos/04-kalishark-kalicrypt-live.gif" alt="KaliShark 抓包过滤与 KaliCrypt Wasm 哈希爆破演示" width="100%" />
+  <p><sub>在 <code>KaliShark</code> 触发实时探测流量并按 <code>tcp</code> 过滤剖析 Ethernet/IPv4/TCP 协议树与十六进制报文，随后在右侧 <code>KaliCrypt</code> 批量加载哈希并以 <code>600,000+ H/s</code> 亚毫秒级爆破还原明文密码。</sub></p>
+</details>
 
 ---
 
@@ -215,7 +249,9 @@ kali-wasm/
 ├── tools/
 │   └── kali-net-relay/     # 零依赖 Node.js 版与原生 Rust 版 TCP/UDP/ICMP WebSocket 隧道守护进程
 ├── public/                 # 预编译 .wasm 核心模块、Linux 6.8.12 内核镜像、i686 ELF 与逆向分析样本
-└── docs/screenshots/       # KaliWasm OS 运行环境高清实拍截图
+└── docs/
+    ├── demos/              # 常见交互操作实机录屏动图 (.gif)
+    └── screenshots/        # KaliWasm OS 运行环境高清实拍截图 (.png)
 ```
 
 ---

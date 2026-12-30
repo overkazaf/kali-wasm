@@ -12,7 +12,7 @@
 
 [English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · **한국어**
 
-[**🚀 라이브 OS 실행 (`overkazaf.github.io/kali-wasm`)**](https://overkazaf.github.io/kali-wasm/) · [비주얼 투어](#-비주얼-투어) · [60초 빠른 시작](#-60초-빠른-시작) · [실제 실행 vs 가상화](#-엔지니어링-투명성-실제-실행-vs-가상화-범위) · [로컬 WebGPU AI](#-브라우저-내장-로컬-webgpu-ai-kaliai) · [3모드 네트워크](#-3모드-네트워크-스택-및-호스트-소켓-릴레이)
+[**🚀 라이브 OS 실행 (`overkazaf.github.io/kali-wasm`)**](https://overkazaf.github.io/kali-wasm/) · [🎬 실시간 동작 데모](#-실시간-동작-데모) · [비주얼 투어](#-비주얼-투어) · [60초 빠른 시작](#-60초-빠른-시작) · [실제 실행 vs 가상화](#-엔지니어링-투명성-실제-실행-vs-가상화-범위) · [로컬 WebGPU AI](#-브라우저-내장-로컬-webgpu-ai-kaliai) · [3모드 네트워크](#-3모드-네트워크-스택-및-호스트-소켓-릴레이)
 
 <br />
 
@@ -33,6 +33,40 @@
 | **⚡ Engine 1: Rust Wasm + WASI** | `wasm32-unknown-unknown` + `wasm32-wasip1` | **`< 100 ms`** | IndexedDB 영속성을 지원하는 즉각적인 POSIX VFS, 75종 이상의 코어 및 보안 CLI 유틸리티, `ELF32/ELF64` `x86/x86_64` 디스어셈블러, `checksec`, 순수 Rust 기반 고속 `Hashcat` 암호 크래킹 |
 | **🐧 Engine 2: Ring-0 `x86` Linux 6.8.12 VM (v86 JIT)** | `v86` Wasm JIT + **`Linux 6.8.12 i686`** | **`~3.7 s`** | 정적 빌드된 `i686-linux-musl` ELF 바이너리(`nmap`, `curl`, `nc`, `redis-cli`, `readelf`, `busybox`)를 직접 구동하는 실제 Ring-0 Linux 커널, 실제 커널 `AF_INET` 소켓, 실시간 **`Virtio-9P` (`/mnt`)** 양방향 파일 공유 |
 | **🧠 Engine 3: 로컬 WebGPU AI** | `WebLLM` (TVM WGSL) + `Wllama v4` (`llama.cpp` GGUF) | **온디맨드** | 100% 브라우저 내장 GPU/SIMD LLM 추론, 로컬 `.gguf` 모델 드래그 앤 드롭 로드, `KaliRE` 원클릭 바이너리 디컴파일, 스트리밍 `ai` CLI 및 **6종 자율 OS 에이전트 툴** |
+
+---
+
+## 🎬 실시간 동작 데모
+
+실제 브라우저에서 구동 중인 라이브 OS 화면을 직접 녹화한 인터랙티브 스크린캐스트입니다.
+
+<details open>
+  <summary><b>1. 데스크톱 부팅, Whisker 메뉴(<code>01–10</code>), 실시간 사이버 레인지 정찰 &amp; <code>Kali-Undercover</code> 위장 모드</b></summary>
+  <br />
+  <img src="./docs/demos/01-desktop-terminal-undercover.gif" alt="KaliWasm Desktop Boot, Whisker Menu, QTerminal nmap Recon and Kali-Undercover Mode" width="100%" />
+  <p><sub>Xfce 4.18 데스크톱 부팅 후 Kali의 <code>01–10</code> 보안 도구 카테고리를 탐색하고, <code>QTerminal</code>에서 <code>nmap -sV</code>로 <code>10.13.37.0/24</code> 대역을 스캔한 뒤 원클릭 <b>Kali-Undercover</b> Windows 데스크톱 위장 모드를 전환합니다.</sub></p>
+</details>
+
+<details open>
+  <summary><b>2. Ring-0 <code>x86</code> Linux 6.8.12 VM 부팅, 네이티브 <code>i686</code> ELF 실행 &amp; 실시간 <code>Virtio-9P</code> 파일 동기화</b></summary>
+  <br />
+  <img src="./docs/demos/02-x86-vm-native-elf-9p.gif" alt="Real Ring-0 x86 Linux 6.8.12 VM executing native i686 ELF and syncing files via Virtio-9P" width="100%" />
+  <p><sub><code>v86</code> Wasm JIT로 실제 <code>Linux 6.8.12 i686</code> 커널을 부팅하고, Wasm 데스크톱에서 작성한 파일을 <code>Virtio-9P</code>(<code>/mnt/desktop</code>)로 커널 간 즉시 동기화한 뒤 네이티브 <code>i686</code> ELF32 바이너리를 실행합니다.</sub></p>
+</details>
+
+<details open>
+  <summary><b>3. <code>KaliRE</code> <code>ELF64 x86_64</code> 디스어셈블리 &amp; 원클릭 브라우저 내장 로컬 AI 디컴파일 (<code>KaliAI</code>)</b></summary>
+  <br />
+  <img src="./docs/demos/03-kalire-disasm-ai-audit.gif" alt="KaliRE ELF64 x86_64 Disassembly and 1-Click Local AI Decompilation" width="100%" />
+  <p><sub><code>/opt/samples/vault_auth.elf</code>의 섹션, 섀넌 엔트로피, 문자열 및 <code>verify_access_token</code> 디스어셈블리를 감사한 뒤, <b>⚡ Explain with WebGPU AI</b> 클릭 한 번으로 100% 온디바이스 실시간 토큰 스트리밍 분석을 수행합니다.</sub></p>
+</details>
+
+<details open>
+  <summary><b>4. 실시간 Layer-2 패킷 캡처 (<code>KaliShark</code>) &amp; 초당 600,000+ H/s 순수 Rust Wasm 해시 크래킹 (<code>KaliCrypt</code>)</b></summary>
+  <br />
+  <img src="./docs/demos/04-kalishark-kalicrypt-live.gif" alt="KaliShark live packet sniffer and KaliCrypt Rust Wasm hash cracker" width="100%" />
+  <p><sub>실시간 <code>eth0</code> 정찰 프레임을 캡처하고 TCP 스트림을 필터링하여 Ethernet/IPv4/TCP 헤더 및 헥스 바이트를 해부한 뒤, 순수 Rust WebAssembly 엔진으로 밀리초 미만에 MD5/SHA-256 해시를 배치 크래킹합니다.</sub></p>
+</details>
 
 ---
 
@@ -215,7 +249,9 @@ kali-wasm/
 ├── tools/
 │   └── kali-net-relay/     # 무의존성 Node.js 및 네이티브 Rust 기반 TCP/UDP/ICMP WebSocket 터널 데몬
 ├── public/                 # 컴파일된 .wasm 바이너리, Linux 6.8.12 bzImage, i686 ELF 및 실습 샘플 바이너리
-└── docs/screenshots/       # 라이브 KaliWasm OS 구동 환경 고해상도 스크린샷
+└── docs/
+    ├── demos/              # 실시간 라이브 OS 구동 인터랙티브 GIF 스크린캐스트
+    └── screenshots/        # 라이브 KaliWasm OS 구동 환경 고해상도 정적 스크린샷
 ```
 
 ---
